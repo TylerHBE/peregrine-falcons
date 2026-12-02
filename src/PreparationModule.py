@@ -11,38 +11,48 @@ data = os.getenv("DATA_PATH", "../data")
 class PreparationModule(ABC):
 
     def __init__(self, name: str):
+        print(f"Initializing PreparationModule with name: {name}")
         self.name = name
+        self.ebird = "..."
+        self.X_train = None
+        self.X_test = None
+        self.y_train = None
+        self.y_test = None
 
-    def get_csv(self, name: str) -> pd.DataFrame:
+    def get_csv(self, name: str, sep=',', usecols=None) -> pd.DataFrame:
         """
         Load a CSV file into a pandas DataFrame.
 
         :param name: The name of the CSV file (without extension).
+        :param sep: The separator used in the CSV file.
+        :param usecols: A list of columns to include in the DataFrame.
         :return: A pandas DataFrame containing the CSV data.
         """
-        return pd.read_csv(f"{data}/{name}.csv")
+        return pd.read_csv(f"{data}/{name}.csv", sep=sep, usecols=usecols)
 
     @abstractmethod
     def prepare(self, rerun=False) -> pd.DataFrame:
         pass
 
-    @abstractmethod
-    def training_set(self) -> pd.DataFrame:
+    def training_set(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+            """
+            Return the training set from the prepared wide DataFrame.
+    
+            :return: A pandas DataFrame containing the training set.
+            """
+            if self.X_train.empty or self.y_train.empty:
+                raise ValueError("Data has not been prepared. Call prepare() first.")
+            return self.X_train, self.y_train
+    
+    def test_set(self) -> tuple[pd.DataFrame, pd.DataFrame]:
         """
-        Return the training set from the provided DataFrame.
+        Return the test set from the prepared wide DataFrame.
 
-        -> return: A pandas DataFrame containing the training set.
+        :return: A pandas DataFrame containing the test set.
         """
-        pass
-
-    @abstractmethod
-    def test_set(self) -> pd.DataFrame:
-        """
-        Return the test set from the provided DataFrame.
-
-        -> return: A pandas DataFrame containing the test set.
-        """
-        pass
+        if self.X_test.empty or self.y_test.empty:
+            raise ValueError("Data has not been prepared. Call prepare() first.")
+        return self.X_test, self.y_test
 
     @abstractmethod
     def tensor_to_df(self, tensor) -> pd.DataFrame:
