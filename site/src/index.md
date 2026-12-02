@@ -6,6 +6,14 @@ toc: false
 <!-- The original report body and SVG placeholders are preserved below.
      Framework generates <html>, <head>, and <main> for this page.
      Real Plot/D3 visualizations can be inserted where .viz placeholders appear. -->
+```js
+import {seasonalLatitudePlot} from "./components/seasonal-latitude.js";
+
+const seasonalLatitudeData = await FileAttachment(
+  "./data/seasonal_latitude_summary.csv"
+).csv({typed: true});
+
+```
 
 <div class="pf-report">
 <header class="nav-shell">
@@ -62,24 +70,18 @@ toc: false
           <span class="toggle" aria-hidden="true">+</span>
         </summary>
         <div class="dataset-preview">
-          <p>Our primary source of bird occurrence data is the eBird dataset. Each observation can connect a species to a location and date, creating a foundation for mapping seasonal distributions and estimating movement. Observation effort and geographic reporting bias must be considered when interpreting patterns.</p>
-          <div class="viz">
-            <div class="viz-label">Exploratory visualization · Example seasonal observations</div>
-            <svg viewBox="0 0 520 155" role="img" aria-label="Illustrative seasonal observation trend">
-              <g stroke="#d3ddd1" stroke-width="1"><path d="M35 20H500M35 58H500M35 96H500M35 134H500"/></g>
-              <path d="M35 134 L35 108 C80 103 90 80 125 83 S185 110 220 82 S275 36 315 49 S380 92 415 61 S465 35 500 24 L500 134Z" fill="#dce8dc"/>
-              <path d="M35 108 C80 103 90 80 125 83 S185 110 220 82 S275 36 315 49 S380 92 415 61 S465 35 500 24" fill="none" stroke="#466c54" stroke-width="3" stroke-linecap="round"/>
-              <g fill="#466c54"><circle cx="125" cy="83" r="3.5"/><circle cx="220" cy="82" r="3.5"/><circle cx="315" cy="49" r="3.5"/><circle cx="415" cy="61" r="3.5"/></g>
-              <g fill="#68766b" font-size="10"><text x="35" y="150">Jan</text><text x="145" y="150">Apr</text><text x="260" y="150">Jul</text><text x="375" y="150">Oct</text><text x="478" y="150">Dec</text></g>
-            </svg>
-            <div class="viz-caption">Illustrative placeholder only — replace with an actual plot from the project data.</div>
-          </div>
+          <p>To investigate seasonal geography, we summarized the latitudes of recorded Sandhill Crane sightings from 2015 to 2024. The chart compares the typical monthly median latitude across years and shows how much yearly medians vary. This descriptive pattern motivates testing calendar month as a predictive feature; it does not measure individual bird movements.</p>
+          <figure class="viz" style="margin:0" aria-labelledby="seasonal-latitude-heading">
+            <div class="viz-label" id="seasonal-latitude-heading">Figure 1 · Seasonal latitude of Sandhill Crane observations</div>
+            ${resize((width) => seasonalLatitudePlot(seasonalLatitudeData, {width}))}
+            <figcaption class="viz-caption" style="font-size:13px;line-height:1.65">The dark line shows the median of each month's ten yearly median latitudes (2015–2024). The pale band represents the middle 50% of those yearly medians (Q1–Q3), <strong>not a confidence interval</strong>. The analysis uses all valid reported locations, not individually tracked migration paths. </figcaption>
+          </figure>
         </div>
         <div class="dataset-expanded">
-          <div class="expanded-block"><h4>Source and collection</h4><p>eBird is a global citizen-science program that aggregates bird checklists submitted by observers. Records may include observation date, latitude, longitude, species, count, protocol, duration, distance, and checklist completeness. <span class="placeholder">[Add the exact download/version, date range, geographic coverage, and record count used.]</span></p></div>
-          <div class="expanded-block"><h4>Preparation and cleaning</h4><p class="placeholder">[Describe filtering, coordinate validation, duplicate handling, date parsing, species selection, aggregation, missing-value treatment, and any effort-related adjustments.]</p></div>
-          <div class="expanded-block wide-viz"><h4>Geographic distribution</h4><div class="viz"><div class="viz-label">Figure 1 · Observation locations</div><svg viewBox="0 0 760 230" role="img" aria-label="Placeholder map visualization"><rect x="0" y="0" width="760" height="230" fill="#edf2eb"/><g stroke="#d9e2d7" stroke-width="1"><path d="M0 57H760M0 115H760M0 173H760M190 0V230M380 0V230M570 0V230"/></g><path d="M90 64 L150 43 225 54 280 36 340 55 385 89 365 123 315 132 275 168 220 155 170 176 130 137 93 124Z" fill="#d6e2d3" stroke="#aabca8" stroke-width="2"/><g fill="#55775d" opacity=".85"><circle cx="164" cy="95" r="5"/><circle cx="205" cy="113" r="4"/><circle cx="252" cy="85" r="6"/><circle cx="286" cy="126" r="4"/><circle cx="322" cy="100" r="5"/><circle cx="236" cy="145" r="3"/></g><text x="405" y="110" fill="#78877a" font-size="13">Replace with an interactive map or spatial plot</text></svg></div></div>
-          <div class="expanded-block"><h4>Initial observations</h4><p class="placeholder">[Summarize notable seasonal, spatial, or species-level patterns. Distinguish observations in the data from explanations that still need to be tested.]</p></div>
+          <div class="expanded-block"><h4>Source and collection</h4><p>The source is a Sandhill Crane (<em>Antigone canadensis</em>) observation extract from eBird, with record identifiers, species names, reported counts, coordinates, and dates. The working CSV contained 363,498 records before date validation. This extract does not contain checklist-level survey effort, so we cannot infer absolute bird population from observation frequency. <span class="placeholder">[Add source download link and dataset version to the final report.]</span></p></div>
+          <div class="expanded-block"><h4>Preparation and cleaning</h4><p>We parsed observation dates, removed one record lacking a valid date, checked latitude and longitude bounds, and restricted the analysis to 2015–2024 (233,889 records). We computed median latitude for each year-month pair, then calculated the median, 25th percentile, and 75th percentile of those ten yearly values for each calendar month. This reduces the influence of differences in observation volume between years, though it does not correct spatial or survey-effort bias.</p></div>
+          <div class="expanded-block wide-viz"><h4>Geographic distribution</h4><div class="viz"><div class="viz-label">Figure 2 · Observation locations</div><svg viewBox="0 0 760 230" role="img" aria-label="Placeholder map visualization"><rect x="0" y="0" width="760" height="230" fill="#edf2eb"/><g stroke="#d9e2d7" stroke-width="1"><path d="M0 57H760M0 115H760M0 173H760M190 0V230M380 0V230M570 0V230"/></g><path d="M90 64 L150 43 225 54 280 36 340 55 385 89 365 123 315 132 275 168 220 155 170 176 130 137 93 124Z" fill="#d6e2d3" stroke="#aabca8" stroke-width="2"/><g fill="#55775d" opacity=".85"><circle cx="164" cy="95" r="5"/><circle cx="205" cy="113" r="4"/><circle cx="252" cy="85" r="6"/><circle cx="286" cy="126" r="4"/><circle cx="322" cy="100" r="5"/><circle cx="236" cy="145" r="3"/></g><text x="405" y="110" fill="#78877a" font-size="13">Replace with an interactive map or spatial plot</text></svg></div></div>
+          <div class="expanded-block"><h4>Initial observations</h4><p>The median of yearly January median latitudes was approximately 42.62°N, compared with 49.50°N in July, a difference of roughly 6.89 degrees of latitude. The seasonal pattern is consistent with sightings being recorded farther north in summer. The varying width of the interquartile band reveals differences between years. Neither the line nor the band establishes individual migration routes or accounts for changes in geographic reporting effort.</p></div>
         </div>
       </details>
       <details class="dataset" name="dataset-explorer">
@@ -92,20 +94,14 @@ toc: false
         <div class="dataset-preview">
           <p>This section is reserved for the environmental dataset or datasets joined to bird observations. Candidate variables may include temperature, precipitation, vegetation, or atmospheric measurements. The final description should identify the actual source and explain the spatial and temporal resolution of the data.</p>
           <div class="viz">
-            <div class="viz-label">Exploratory visualization · Example environmental trend</div>
-            <svg viewBox="0 0 520 155" role="img" aria-label="Illustrative environmental trend">
-              <g stroke="#d3ddd1" stroke-width="1"><path d="M35 20H500M35 58H500M35 96H500M35 134H500"/></g>
-              <path d="M35 134 L35 96 C75 88 93 73 130 82 S195 108 225 88 S280 54 315 65 S370 79 410 47 S465 54 500 30 L500 134Z" fill="#dce8dc"/>
-              <path d="M35 96 C75 88 93 73 130 82 S195 108 225 88 S280 54 315 65 S370 79 410 47 S465 54 500 30" fill="none" stroke="#758b69" stroke-width="3" stroke-linecap="round"/>
-              <g fill="#68766b" font-size="10"><text x="35" y="150">Jan</text><text x="145" y="150">Apr</text><text x="260" y="150">Jul</text><text x="375" y="150">Oct</text><text x="478" y="150">Dec</text></g>
-            </svg>
-            <div class="viz-caption">Illustrative placeholder only — replace with the selected environmental variable.</div>
+            <div class="viz-label">Environmental data visualization · Planned</div>
+            <p class="placeholder">An exploratory visualization will be added after the environmental dataset and its variables have been finalized.</p>
           </div>
         </div>
         <div class="dataset-expanded">
           <div class="expanded-block"><h4>Source and collection</h4><p class="placeholder">[Add dataset name, provider, download link, date range, spatial coverage, units, and number of records.]</p></div>
           <div class="expanded-block"><h4>Preparation and alignment</h4><p class="placeholder">[Explain how environmental measurements were aligned with bird observations in space and time, including interpolation or aggregation choices.]</p></div>
-          <div class="expanded-block wide-viz"><h4>Coverage and missingness</h4><div class="viz"><div class="viz-label">Figure 2 · Coverage summary</div><svg viewBox="0 0 760 180" role="img" aria-label="Placeholder coverage chart"><g fill="#dce6d9"><rect x="35" y="28" width="680" height="24" rx="3"/><rect x="35" y="77" width="510" height="24" rx="3"/><rect x="35" y="126" width="590" height="24" rx="3"/></g><g fill="#69856c"><rect x="35" y="28" width="440" height="24" rx="3"/><rect x="35" y="77" width="335" height="24" rx="3"/><rect x="35" y="126" width="395" height="24" rx="3"/></g><g fill="#647267" font-size="11"><text x="35" y="18">Variable A</text><text x="35" y="67">Variable B</text><text x="35" y="116">Variable C</text></g></svg></div></div>
+          <div class="expanded-block wide-viz"><h4>Coverage and missingness</h4><div class="viz"><div class="viz-label">Figure 3 · Coverage summary</div><svg viewBox="0 0 760 180" role="img" aria-label="Placeholder coverage chart"><g fill="#dce6d9"><rect x="35" y="28" width="680" height="24" rx="3"/><rect x="35" y="77" width="510" height="24" rx="3"/><rect x="35" y="126" width="590" height="24" rx="3"/></g><g fill="#69856c"><rect x="35" y="28" width="440" height="24" rx="3"/><rect x="35" y="77" width="335" height="24" rx="3"/><rect x="35" y="126" width="395" height="24" rx="3"/></g><g fill="#647267" font-size="11"><text x="35" y="18">Variable A</text><text x="35" y="67">Variable B</text><text x="35" y="116">Variable C</text></g></svg></div></div>
           <div class="expanded-block"><h4>Initial observations</h4><p class="placeholder">[Describe trends, coverage gaps, potential confounders, and whether the dataset is suitable for the predictive questions.]</p></div>
         </div>
       </details>
@@ -129,7 +125,7 @@ toc: false
           <p class="small-note">Table 1. Comparison of all approaches on the same held-out test data. Replace metric labels and values with the actual evaluation results.</p>
         </div>
         <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Document preprocessing, hyperparameter search, cross-validation, leakage prevention, class imbalance, missing values, software, and reproducibility details.]</p></div>
-        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report performance and compare it directly with the baseline. Refer to every figure and table by number in the text.]</p><div class="viz" style="min-height:135px"><div class="viz-label">Figure 3 · Model performance</div><svg viewBox="0 0 500 90" role="img" aria-label="Placeholder model performance chart"><g fill="#dce6d9"><rect x="100" y="10" width="330" height="14" rx="2"/><rect x="100" y="39" width="330" height="14" rx="2"/><rect x="100" y="68" width="330" height="14" rx="2"/></g><g fill="#668269"><rect x="100" y="10" width="190" height="14" rx="2"/><rect x="100" y="39" width="250" height="14" rx="2"/><rect x="100" y="68" width="220" height="14" rx="2"/></g><g fill="#68766b" font-size="10"><text x="0" y="21">Baseline</text><text x="0" y="50">Model A</text><text x="0" y="79">Model B</text></g></svg><div class="viz-caption">Illustrative placeholder — insert the actual metric and chart.</div></div></div>
+        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report performance and compare it directly with the baseline. Refer to every figure and table by number in the text.]</p><div class="viz" style="min-height:135px"><div class="viz-label">Figure 4 · Model performance</div><svg viewBox="0 0 500 90" role="img" aria-label="Placeholder model performance chart"><g fill="#dce6d9"><rect x="100" y="10" width="330" height="14" rx="2"/><rect x="100" y="39" width="330" height="14" rx="2"/><rect x="100" y="68" width="330" height="14" rx="2"/></g><g fill="#668269"><rect x="100" y="10" width="190" height="14" rx="2"/><rect x="100" y="39" width="250" height="14" rx="2"/><rect x="100" y="68" width="220" height="14" rx="2"/></g><g fill="#68766b" font-size="10"><text x="0" y="21">Baseline</text><text x="0" y="50">Model A</text><text x="0" y="79">Model B</text></g></svg><div class="viz-caption">Illustrative placeholder — insert the actual metric and chart.</div></div></div>
         <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain what the results do and do not establish; which assumptions are supported, contradicted, or untestable; what could make the results wrong; and what you would try next.]</p></div>
       </div>
     </article>
@@ -140,7 +136,7 @@ toc: false
         <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> <span class="placeholder">[Sources and subset.]</span><br><strong>Target:</strong> <span class="placeholder">[Target variable.]</span><br><strong>Features:</strong> <span class="placeholder">[Predictor variables.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Baseline.]</span><br><strong>Split:</strong> <span class="placeholder">[Split strategy and rationale.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Evaluation metrics and rationale.]</span></p></div>
         <div class="q-block full"><h4>3 — Approaches tried</h4><p class="placeholder">[Document all model families, feature sets, target definitions, subsets, and alternate data sources, including approaches that were dropped.]</p><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Baseline</td><td class="placeholder">[Definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>Model A</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Model B</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 2. Comparison of approaches on the same held-out test data.</p></div>
         <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Explain implementation details, hyperparameter search, leakage prevention, class imbalance, and missing-value handling.]</p></div>
-        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Present the results, compare to baseline, and reference figures and tables by number.]</p><div class="viz"><div class="viz-label">Figure 4 · Results visualization</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder results plot"><path d="M35 8V95H485" fill="none" stroke="#aebcaf"/><path d="M35 78 C110 72 145 47 210 59 S320 29 375 38 S445 19 485 15" fill="none" stroke="#55775d" stroke-width="3"/><path d="M35 65 C110 65 145 63 210 62 S320 62 375 61 S445 61 485 60" fill="none" stroke="#a0ae9e" stroke-width="2" stroke-dasharray="5 5"/></svg><div class="viz-caption">Illustrative placeholder — replace with a measured result.</div></div></div>
+        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Present the results, compare to baseline, and reference figures and tables by number.]</p><div class="viz"><div class="viz-label">Figure 5 · Results visualization</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder results plot"><path d="M35 8V95H485" fill="none" stroke="#aebcaf"/><path d="M35 78 C110 72 145 47 210 59 S320 29 375 38 S445 19 485 15" fill="none" stroke="#55775d" stroke-width="3"/><path d="M35 65 C110 65 145 63 210 62 S320 62 375 61 S445 61 485 60" fill="none" stroke="#a0ae9e" stroke-width="2" stroke-dasharray="5 5"/></svg><div class="viz-caption">Illustrative placeholder — replace with a measured result.</div></div></div>
         <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Interpret the findings, discuss assumptions and uncertainty, identify limitations, and describe the next experiment.]</p></div>
       </div>
     </article>
