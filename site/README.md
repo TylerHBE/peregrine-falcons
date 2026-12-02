@@ -1,59 +1,48 @@
-# ObservableApp
+# Peregrine Falcons - DATA 3301 final report site
 
-This is an [Observable Framework](https://observablehq.com/framework/) app. To install the required dependencies, run:
+This Observable Framework site is the group’s final-report presentation for
+the predictive analysis of bird migratory patterns.
 
-```
+## Run locally
+
+Requires Node.js 18 or later.
+
+```bash
 npm install
-```
-
-Then, to start the local preview server, run:
-
-```
 npm run dev
 ```
 
-Then visit <http://localhost:3000> to preview your app.
+Open the local address printed by Observable. To produce the static site for
+submission or deployment, run:
 
-For more, see <https://observablehq.com/framework/getting-started>.
-
-## Project structure
-
-A typical Framework project looks like this:
-
-```ini
-.
-├─ src
-│  ├─ components
-│  │  └─ timeline.js           # an importable module
-│  ├─ data
-│  │  ├─ launches.csv.js       # a data loader
-│  │  └─ events.json           # a static data file
-│  ├─ example-dashboard.md     # a page
-│  ├─ example-report.md        # another page
-│  └─ index.md                 # the home page
-├─ .gitignore
-├─ observablehq.config.js      # the app config file
-├─ package.json
-└─ README.md
+```bash
+npm run build
 ```
 
-**`src`** - This is the “source root” — where your source files live. Pages go here. Each page is a Markdown file. Observable Framework uses [file-based routing](https://observablehq.com/framework/project-structure#routing), which means that the name of the file controls where the page is served. You can create as many pages as you like. Use folders to organize your pages.
+The generated site is written to `dist/`. Do not edit files in `dist/` by
+hand; edit the source files below and rebuild.
 
-**`src/index.md`** - This is the home page for your app. You can have as many additional pages as you’d like, but you should always have a home page, too.
+## Project files
 
-**`src/data`** - You can put [data loaders](https://observablehq.com/framework/data-loaders) or static data files anywhere in your source root, but we recommend putting them here.
+| Path | Purpose |
+| --- | --- |
+| `src/index.md` | Main final report: introduction, data, EDA, four predictive-question workspaces, reflection, conclusions, and appendix. |
+| `src/styles.css` | Report layout and responsive styling. |
+| `src/components/seasonal-latitude.js` | Observable Plot component for the seasonal-latitude figure. |
+| `src/data/seasonal_latitude_summary.csv` | Summary data used by the existing seasonal-latitude figure. |
+| `observablehq.config.js` | Observable Framework configuration. |
 
-**`src/components`** - You can put shared [JavaScript modules](https://observablehq.com/framework/imports) anywhere in your source root, but we recommend putting them here. This helps you pull code out of Markdown files and into JavaScript modules, making it easier to reuse code across pages, write tests and run linters, and even share code with vanilla web applications.
+## Completing the report
 
-**`observablehq.config.js`** - This is the [app configuration](https://observablehq.com/framework/config) file, such as the pages and sections in the sidebar navigation, and the app’s title.
+Replace every bracketed placeholder with checked, final project evidence.
+For each predictive question, retain the baseline, every approach tried,
+held-out evaluation results, and a plain-language interpretation of the
+limitations. Use only final data sources that are documented with an exact URL,
+access date, and source citation. Add the data dictionary and any long
+descriptions of discarded approaches in the appendix.
 
-## Command reference
-
-| Command           | Description                                              |
-| ----------------- | -------------------------------------------------------- |
-| `npm install`            | Install or reinstall dependencies                        |
-| `npm run dev`        | Start local preview server                               |
-| `npm run build`      | Build your static site, generating `./dist`              |
-| `npm run deploy`     | Deploy your app to Observable                            |
-| `npm run clean`      | Clear the local data loader cache                        |
-| `npm run observable` | Run commands like `observable help`                      |
+Before submitting, run `npm run build`, open the resulting site, and check that
+every table and figure is numbered, referenced in the text, and based on actual
+results rather than an illustrative placeholder. Include this site, the
+analysis code, needed data, and the project README in the final submission
+package.
