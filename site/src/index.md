@@ -31,11 +31,10 @@ const seasonalLatitudeData = await FileAttachment(
 <header class="hero wrap" id="top">
   <div class="eyebrow">Data science · Final project</div>
   <h1>Predictive analysis of bird migratory patterns</h1>
-  <p class="hero-note">Understanding where birds move, when they travel, and which environmental signals may help explain their migration.</p>
+  <!-- <p class="hero-note">Understanding where birds move, when they travel, and which environmental signals may help explain their migration.</p> -->
   <div class="hero-meta">
-    <div><span class="meta-label">Class team</span><div class="meta-value">Peregrine Falcons</div></div>
-    <div><span class="meta-label">Team members</span><div class="meta-value"><a href="mailto:tylerhickersonbe@gmail.com">Tyler Hickerson</a> · <a href="mailto:adriansancheza7@gmail.com">Adrian Sanchez</a> · <a href="mailto:MaxSchleuning@gmail.com">Max Schleuning</a></div></div>
-    <div><span class="meta-label">Project</span><div class="meta-value">Predictive data science</div></div>
+    <div><span class="meta-label">Team</span><div class="meta-value">Peregrine Falcons</div></div>
+    <div><span class="meta-label">Members</span><div class="meta-value"><a href="mailto:tylerhickersonbe@gmail.com">Tyler Hickerson</a> · <a href="mailto:adriansancheza7@gmail.com">Adrian Sanchez</a> · <a href="mailto:MaxSchleuning@gmail.com">Max Schleuning</a></div></div>
   </div>
 </header>
 <div class="report-body">
@@ -59,12 +58,12 @@ const seasonalLatitudeData = await FileAttachment(
   <div class="wrap">
     <div class="section-head">
       <div class="section-index">02 / Exploration</div>
-      <div><h2>Understanding the data.</h2><p class="section-intro">Explore the datasets that form the foundation of the project. Select a dataset to reveal its collection details, preparation, additional figures, and early observations.</p></div>
+      <div><h2>Our Data</h2><p class="section-intro">Explore the datasets that form the foundation of the project. Select a dataset to reveal its collection details, preparation, additional figures, and early observations.</p></div>
     </div>
     <div class="dataset-list">
       <details class="dataset" name="dataset-explorer" open>
         <summary>
-          <span class="dataset-no">DATA 01</span>
+          <span class="dataset-no">DATASET I</span>
           <span class="dataset-title">Bird observations</span>
           <span class="dataset-brief">eBird observations provide species, dates, locations, counts, and survey information that can be used to examine migration over time.</span>
           <span class="toggle" aria-hidden="true">+</span>
@@ -86,7 +85,7 @@ const seasonalLatitudeData = await FileAttachment(
       </details>
       <details class="dataset" name="dataset-explorer">
         <summary>
-          <span class="dataset-no">DATA 02</span>
+          <span class="dataset-no">DATASET II</span>
           <span class="dataset-title">Environmental context</span>
           <span class="dataset-brief">Supporting environmental measurements can provide context for changes in observed bird distributions and migration timing.</span>
           <span class="toggle" aria-hidden="true">+</span>
@@ -106,7 +105,6 @@ const seasonalLatitudeData = await FileAttachment(
         </div>
       </details>
     </div>
-    <p class="small-note" style="margin-top:18px">Dataset 02 is a placeholder for the supporting environmental source(s); update its title and contents to match the final data inventory.</p>
   </div>
 </section>
 <section id="questions">
