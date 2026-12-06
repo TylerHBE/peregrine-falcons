@@ -6,8 +6,8 @@
     abstract base class-> it also adds some initial required parameters to the constructor.
 """
 
-from SpeciesPreparation import SpeciesPreparation
-from heatmap_tools import long_hashmap, generate_wide, display_map
+from ..SpeciesPreparation import SpeciesPreparation
+from src.heatmap_tools import long_hashmap, generate_wide, display_map
 
 import pandas as pd
 import numpy as np
@@ -42,7 +42,7 @@ class Preparation(SpeciesPreparation):
             input_columns = ["year","month"]
 
             X = self.wide[input_columns]
-            y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns))
+            y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns), errors='ignore')
 
             self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
                 X, y, test_size=0.2, random_state=42
@@ -51,13 +51,13 @@ class Preparation(SpeciesPreparation):
             return self.wide    # Return existing data if already prepared and rerun is False
                                 # Wide is the default output as coordinate is only used internally
 
-        mandatory_columns = ["LATITUDE", "LONGITUDE", "OBSERVATION DATE", "OBSERVATION COUNT", "SCIENTIFIC NAME", "GLOBAL UNIQUE IDENTIFIER"]
+        mandatory_columns = ['GLOBAL UNIQUE IDENTIFIER', 'SCIENTIFIC NAME', 'OBSERVATION COUNT', 'LATITUDE', 'LONGITUDE', 'OBSERVATION DATE']
 
         # Load and process the data here
-        ebird = self.get_csv(self.ebird, sep='\t', usecols=mandatory_columns)  # Load CSV data into DataFrame
+        ebird = self.get_csv(self.ebird, sep=',', usecols=mandatory_columns)  # Load CSV data into DataFrame
 
         # Clean data
-        ebird = ebird.dropna(subset=mandatory_columns)  # Drop rows with missing mandatory columns
+        ebird = ebird.dropna(subset=mandatory_columns, errors='ignore')  # Drop rows with missing mandatory columns
         ebird['OBSERVATION DATE'] = pd.to_datetime(
             ebird['OBSERVATION DATE'], errors='coerce'
         )
@@ -79,7 +79,7 @@ class Preparation(SpeciesPreparation):
         input_columns = ["year","month"]
         
         X = self.wide[input_columns]
-        y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns))
+        y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns), errors='ignore')
         
         self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
@@ -97,7 +97,7 @@ class Preparation(SpeciesPreparation):
         if self.coordinate.empty:
             raise ValueError("Coordinate data is not available. Call prepare() first.")
         
-        df = pd.DataFrame(columns=self.wide.columns).drop(columns="Unnamed: 0")
+        df = pd.DataFrame(columns=self.wide.columns).drop(columns="Unnamed: 0", errors='ignore')
         df.loc[len(df)] = np.concatenate(([year, month], tensor))
 
         df = df.melt(id_vars=['year', 'month'],var_name='pos', value_name='Count')

@@ -42,7 +42,7 @@ def make_heatmap_displays(model, df, transformer_df, X, y, number_of_predictions
     random_indices = np.random.choice(X.index, size=number_of_predictions, replace=False)
     predictions = model.predict(X.loc[random_indices])
 
-    copy = pd.DataFrame(columns=df.columns).drop(columns="Unnamed: 0")
+    copy = pd.DataFrame(columns=df.columns).drop(columns="Unnamed: 0", errors='ignore')
     for i, index in enumerate(random_indices):
         year = X.loc[index, 'year']
         month = X.loc[index, 'month']
@@ -58,7 +58,7 @@ def make_heatmap_displays(model, df, transformer_df, X, y, number_of_predictions
         file_name_a = f"actual_{year}_{month}.html"
         display_map(group, file_name=file_name_p)
         # Create a heatmap for the actual data for the same year and month
-        actual_group = df[(df['year'] == year) & (df['month'] == month)].drop(columns="Unnamed: 0")
+        actual_group = df[(df['year'] == year) & (df['month'] == month)].drop(columns="Unnamed: 0", errors='ignore')
         actual_group = actual_group.melt(id_vars=['year', 'month'],var_name='pos', value_name='Count')
         actual_group['pos'] = pd.to_numeric(actual_group['pos'], errors='raise').astype('int64')
         actual_group = actual_group.merge(transformer_df, on="pos")

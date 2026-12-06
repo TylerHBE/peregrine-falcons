@@ -1,8 +1,9 @@
+from .PreparationModule import PreparationModule
+
 from abc import ABC, abstractmethod
 import os
 import pandas as pd
 import keras
-import PreparationModule
 
 # Training module base class for building and training models
 class TrainingModule(ABC):
@@ -10,19 +11,24 @@ class TrainingModule(ABC):
     def __init__(self, name: str, prep: PreparationModule):
         print(f"Initializing TrainingModule with name: {name}")
         self.name = name
-        self.prep = prep
-        self.model = self.model()  # Build the model using the abstract method
+        self.prep: PreparationModule = prep  # Initialize prep
+        self.prep.prepare(rerun=False)  # Prepare the data
+        self.model: keras.Model = None  # Initialize model to None
 
-    def model(self, rerun: bool = False) -> keras.Model:
+    def fetch_model(self) -> bool:
         """
         Return the Keras model built by the `build_model` method.
 
         :return: A Keras model.
         """
-        model = keras.saving.load_model(f"{self.name}_model.keras")  # Load the model from file
-        if model is not None and not rerun:
-            return model  # Return the loaded model if it exists and rerun is False
-        return self.build_model()  # Return the model built by the abstract method
+        try:
+            self.model = keras.saving.load_model(f"{self.name}_model.keras")  # Load the model from file
+        except:
+            self.model = None
+        if self.model is not None:
+            return True  # Model exists, return True
+        else:
+            return False  # Model does not exist, return False
 
     @abstractmethod
     def build_model(self) -> keras.Model:

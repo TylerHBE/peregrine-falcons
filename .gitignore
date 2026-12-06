@@ -5,3 +5,4 @@ smp.txt
 .env
 /src/data/
 *.pyc
+*.v2

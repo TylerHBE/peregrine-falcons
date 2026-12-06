@@ -6,18 +6,17 @@
     abstract base class and does the actual training.
 """
 
+from ..SpeciesTraining import SpeciesTraining
+from .Preparation import Preparation
+
 import keras
 from keras import layers
 
-from src.models.per_species.SpeciesTraining import SpeciesTraining
-from Preparation import Preparation
-
 class Training(SpeciesTraining):
-    def __init__(self, name: str, species_name: str):
-        super().__init__(name, Preparation(name, species_name), species_name)
-        self.prep.prepare()  # Prepare the data using the preparation module
+    def __init__(self, name: str, prep: Preparation, species_name: str = None):
+        super().__init__(name, prep, species_name)
         self.X_train, self.y_train = self.prep.training_set()
-        self.X_test, self.y_test = self.prep.testing_set()
+        self.X_test, self.y_test = self.prep.test_set()
         self.input_columns = self.X_train.columns  # Get the input feature columns
         self.output_columns = self.y_train.columns  # Get the output target columns
 
@@ -28,7 +27,7 @@ class Training(SpeciesTraining):
         """
 
         # Initialize a sequential model
-        model = keras.Sequential([
+        self.model = keras.Sequential([
             # Input layer: expects an array of 20 features
             layers.Input(shape=(self.input_columns.__len__(),)), 
             # Hidden layer 1: 64 neurons, ReLU activation function
@@ -41,7 +40,7 @@ class Training(SpeciesTraining):
             layers.Dense(self.output_columns.__len__(), activation="relu") 
         ])
 
-        return model  # Return the constructed model
+        return self.model  # Return the constructed model
 
     def train_model(self, verbose: bool = True, early_stopping: bool = False) -> keras.Model:
         """
@@ -54,7 +53,7 @@ class Training(SpeciesTraining):
         """
 
         # Compile the model with Adam optimizer and Mean Squared Error loss function
-        self.model.compile(optimizer="adam", loss="mean_squared_error")
+        self.model.compile(optimizer="adam", loss="mean_squared_error", metrics=["accuracy"])
 
         # Set up early stopping if enabled
         callbacks = []
