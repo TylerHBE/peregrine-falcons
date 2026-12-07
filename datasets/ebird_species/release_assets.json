@@ -1,0 +1,47 @@
+[
+  {
+    "name": "american_white_pelican.zip",
+    "bytes": 66152173,
+    "sha256": "443d3a1ce526d255bb889d0f10611b39caf3f48c7b932b6203f466ba204dea60",
+    "csv_file": "american_white_pelican.csv",
+    "csv_sha256": "63d032f69709cf26236257d1a23045a26bbcc5187827604a9cb95215e8145856",
+    "rows": 2625693,
+    "url": "https://github.com/TylerHBE/peregrine-falcons/releases/download/ebird-species-2026-12-07/american_white_pelican.zip"
+  },
+  {
+    "name": "annas_hummingbird.zip",
+    "bytes": 140506995,
+    "sha256": "d7301e1968c0994505f16de8232b2a313c153e33cb29ec2d5b1d086bea0ed0aa",
+    "csv_file": "annas_hummingbird.csv",
+    "csv_sha256": "8cfd596288cc3fcedc4a35eac8b8aae44c85fb84cf1e414cc124825a7cb900fb",
+    "rows": 5859027,
+    "url": "https://github.com/TylerHBE/peregrine-falcons/releases/download/ebird-species-2026-12-07/annas_hummingbird.zip"
+  },
+  {
+    "name": "tree_swallow.zip",
+    "bytes": 255588004,
+    "sha256": "01e4a5cebda1143f3b1ef6f0652455bf1eb111a51821dfb864cc347e3d0e9b76",
+    "csv_file": "tree_swallow.csv",
+    "csv_sha256": "12a393f213d6339af150e9fef78bf08ebed31f558856c7e96d8dc5d2d130e263",
+    "rows": 10287886,
+    "url": "https://github.com/TylerHBE/peregrine-falcons/releases/download/ebird-species-2026-12-07/tree_swallow.zip"
+  },
+  {
+    "name": "dark_eyed_junco.zip",
+    "bytes": 462622767,
+    "sha256": "2c5c1ab74ccac73cf36202be1db6ca4b42749d8352970c2918029d44c9849a37",
+    "csv_file": "dark_eyed_junco.csv",
+    "csv_sha256": "770fffb9da33f1f0a2fd99775ab6bfaab8cc7f2c2e920c4830ba38db9a3bdc1e",
+    "rows": 18399428,
+    "url": "https://github.com/TylerHBE/peregrine-falcons/releases/download/ebird-species-2026-12-07/dark_eyed_junco.zip"
+  },
+  {
+    "name": "sandhill_crane.zip",
+    "bytes": 75901591,
+    "sha256": "0570aaf8c562aca4b20c0972fdc29b0b2262fac9b143112ab55d8f42a251b5f8",
+    "csv_file": "sandhill_crane.csv",
+    "csv_sha256": "86f39de16a1334fcafdf8de6239fa38118bec86d98dd663eb21e8eec0484f5d6",
+    "rows": 3016461,
+    "url": "https://github.com/TylerHBE/peregrine-falcons/releases/download/ebird-species-2026-12-07/sandhill_crane.zip"
+  }
+]

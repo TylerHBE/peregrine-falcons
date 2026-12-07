@@ -3,3 +3,10 @@ smp.txt
 /src/out/
 ./_pycache_/*
 .env
+
+# Generated Python files and downloadable release assets
+__pycache__/
+*.py[cod]
+.cache/
+*.zip
+*.zip.partial

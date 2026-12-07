@@ -1,0 +1,208 @@
+{
+  "created_utc": "2026-12-07T11:15:31.531161+00:00",
+  "source": {
+    "path": "ebd_relSep-2026.tar",
+    "bytes": 248558909440,
+    "mtime_ns": 1794485031345589842,
+    "first_and_last_MiB_sha256": "bdad2770077cdbc8c14ed1fa324b5f1328b5904f7aa103ab4be5942c5661b15c"
+  },
+  "stream": {
+    "member": "ebd_relSep-2026.txt.gz",
+    "compressed_bytes": 248557679868,
+    "backend": "rapidgzip",
+    "rapidgzip_version": "0.16.2"
+  },
+  "species": {
+    "sandhill_crane": {
+      "scientific_name": "Antigone canadensis",
+      "rows": 3016461,
+      "X_counts": 151290,
+      "blank_counts": 0,
+      "date_min": "1819-04-02",
+      "date_max": "2026-09-30",
+      "file": "sandhill_crane.csv",
+      "bytes": 317090642,
+      "sha256": "86f39de16a1334fcafdf8de6239fa38118bec86d98dd663eb21e8eec0484f5d6"
+    },
+    "american_white_pelican": {
+      "scientific_name": "Pelecanus erythrorhynchos",
+      "rows": 2625693,
+      "X_counts": 149781,
+      "blank_counts": 0,
+      "date_min": "1858-07-20",
+      "date_max": "2026-09-30",
+      "file": "american_white_pelican.csv",
+      "bytes": 292799477,
+      "sha256": "63d032f69709cf26236257d1a23045a26bbcc5187827604a9cb95215e8145856"
+    },
+    "annas_hummingbird": {
+      "scientific_name": "Calypte anna",
+      "rows": 5859027,
+      "X_counts": 179871,
+      "blank_counts": 0,
+      "date_min": "1900-05-01",
+      "date_max": "2026-09-30",
+      "file": "annas_hummingbird.csv",
+      "bytes": 577860375,
+      "sha256": "8cfd596288cc3fcedc4a35eac8b8aae44c85fb84cf1e414cc124825a7cb900fb"
+    },
+    "tree_swallow": {
+      "scientific_name": "Tachycineta bicolor",
+      "rows": 10287886,
+      "X_counts": 698624,
+      "blank_counts": 0,
+      "date_min": "1848-06-29",
+      "date_max": "2026-09-30",
+      "file": "tree_swallow.csv",
+      "bytes": 1080812998,
+      "sha256": "12a393f213d6339af150e9fef78bf08ebed31f558856c7e96d8dc5d2d130e263"
+    },
+    "dark_eyed_junco": {
+      "scientific_name": "Junco hyemalis",
+      "rows": 18399428,
+      "X_counts": 685369,
+      "blank_counts": 0,
+      "date_min": "1802-01-06",
+      "date_max": "2026-09-30",
+      "file": "dark_eyed_junco.csv",
+      "bytes": 1843009234,
+      "sha256": "770fffb9da33f1f0a2fd99775ab6bfaab8cc7f2c2e920c4830ba38db9a3bdc1e"
+    }
+  },
+  "sandhill_validation": {
+    "matches": false,
+    "reference_rows": 3015541,
+    "extracted_rows": 3016461,
+    "missing_rows": 1,
+    "extra_rows": 921,
+    "reference_sha256": "c94a9cac8e59c5013cf5c9e7fd0bfa872e5c2711a968e0ae4336488ca0f20e58",
+    "extracted_sha256": "86f39de16a1334fcafdf8de6239fa38118bec86d98dd663eb21e8eec0484f5d6",
+    "comparison": "All six fields, exact numeric values, duplicate multiplicities; ignore row order, line endings and equivalent decimal formatting",
+    "difference_examples": [
+      {
+        "row": [
+          "URN:CornellLabOfOrnithology:EBIRD:OBS1005205817",
+          "Antigone canadensis",
+          "20",
+          "33.0615083",
+          "-99.8104157",
+          "2020-10-31"
+        ],
+        "reference_minus_extracted_count": -1
+      },
+      {
+        "row": [
+          "URN:CornellLabOfOrnithology:EBIRD:OBS1009822896",
+          "Antigone canadensis",
+          "3",
+          "33.333827",
+          "-99.7274065",
+          "2020-11-07"
+        ],
+        "reference_minus_extracted_count": -1
+      },
+      {
+        "row": [
+          "URN:CornellLabOfOrnithology:EBIRD:OBS1040304022",
+          "Antigone canadensis",
+          "1",
+          "36.035184",
+          "-102.500875",
+          "2020-12-31"
+        ],
+        "reference_minus_extracted_count": -1
+      },
+      {
+        "row": [
+          "URN:CornellLabOfOrnithology:EBIRD:OBS1040577020",
+          "Antigone canadensis",
+          "1",
+          "36.035184",
+          "-102.500875",
+          "2020-12-31"
+        ],
+        "reference_minus_extracted_count": -1
+      },
+      {
+        "row": [
+          "URN:CornellLabOfOrnithology:EBIRD:OBS1043796359",
+          "Antigone canadensis",
+          "1",
+          "36.035184",
+          "-102.500875",
+          "2021-01-03"
+        ],
+        "reference_minus_extracted_count": -1
+      }
+    ],
+    "identifier_comparison": {
+      "shared_identifiers": 3015541,
+      "archive_only_identifiers": 920,
+      "reference_only_identifiers": 0,
+      "matching_records": 3015540,
+      "changed_records": [
+        {
+          "identifier": "URN:CornellLabOfOrnithology:EBIRD:OBS399456328",
+          "reference_row": [
+            "URN:CornellLabOfOrnithology:EBIRD:OBS399456328",
+            "Antigone canadensis",
+            "17",
+            "29.7603277",
+            "-95.7094413",
+            "2015-12-11"
+          ],
+          "archive_row": [
+            "URN:CornellLabOfOrnithology:EBIRD:OBS399456328",
+            "Antigone canadensis",
+            "17",
+            "29.7603277",
+            "-95.7094413",
+            "2015-11-13"
+          ],
+          "changed_columns": [
+            "OBSERVATION DATE"
+          ]
+        }
+      ],
+      "note": "The exact row-multiset comparison remains false. One shared identifier has a different date; 920 identifiers occur only in the archive extract."
+    },
+    "full_differences_file": "provenance/sandhill_differences.json"
+  },
+  "columns": [
+    "GLOBAL UNIQUE IDENTIFIER",
+    "SCIENTIFIC NAME",
+    "OBSERVATION COUNT",
+    "LATITUDE",
+    "LONGITUDE",
+    "OBSERVATION DATE"
+  ],
+  "filters": {
+    "scientific_names": {
+      "sandhill_crane": "Antigone canadensis",
+      "american_white_pelican": "Pelecanus erythrorhynchos",
+      "annas_hummingbird": "Calypte anna",
+      "tree_swallow": "Tachycineta bicolor",
+      "dark_eyed_junco": "Junco hyemalis"
+    },
+    "date": null,
+    "geography": null,
+    "quality": null,
+    "deduplicate": false
+  },
+  "preserved": "Original selected field strings, including X counts and source row order",
+  "elapsed_seconds": 3469.7829692920204,
+  "script_sha256": "1618721ab38bdf9e47b6fc36af6b78d5ba2b494ac7c0cce2984ecb8f71ea9076",
+  "python": "3.12.2 (v3.12.2:6abddd9f6a, Feb  6 2024, 17:02:06) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "accelerator": "rg",
+  "support_files": [
+    "eBird_Basic_Dataset_Metadata_v1.16.pdf",
+    "recommended_citation.txt",
+    "terms_of_use.txt"
+  ],
+  "published_with_reference_differences": true,
+  "publication_script_sha256": "f53677d3958548bc5697eae1f858508c0295846a9b69a2885b1473ba8b3229f4",
+  "published_utc": "2026-12-07T11:19:41.397484+00:00",
+  "reference_path": "shc.csv",
+  "full_differences_file": "provenance/sandhill_differences.json",
+  "public_copy_note": "Local absolute paths were replaced with filenames; measurements, row counts, hashes, and validation results are unchanged."
+}
