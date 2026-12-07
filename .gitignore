@@ -6,3 +6,4 @@ smp.txt
 /src/data/
 *.pyc
 *.v2
+model_visualizations

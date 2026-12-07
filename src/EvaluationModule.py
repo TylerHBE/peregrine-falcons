@@ -15,11 +15,16 @@ class EvaluationModule(ABC):
         self.prep: PreparationModule = None  # Initialize prep to None
         self.training_module: TrainingModule = None  # Initialize training_module to None
 
-    def test_model(self, rebuild: bool = False, verbose: bool = True, early_stopping: bool = False) -> None:
+    def test_model(
+        self,
+        rebuild: bool = False,
+        verbose: bool = True,
+        early_stopping: bool = False,
+    ) -> None:
         """
         Test the model using the testing data.
 
-        Print output results
+        Print output results.
         """
         if rebuild == False:
             if self.training_module.fetch_model() == False:
@@ -30,5 +35,8 @@ class EvaluationModule(ABC):
         # Evaluate model performance on validation data
         test_set = self.prep.test_set()
         model: keras.Model = self.training_module.model
-        loss, accuracy = model.evaluate(test_set[0], test_set[1])
-        print(f"Test Loss: {loss}, Test Accuracy: {accuracy}")
+        metrics = model.evaluate(test_set[0], test_set[1], return_dict=True)
+        print(
+            "Test metrics: "
+            + ", ".join(f"{name}={value:.4f}" for name, value in metrics.items())
+        )

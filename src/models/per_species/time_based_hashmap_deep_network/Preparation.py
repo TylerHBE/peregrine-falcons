@@ -57,7 +57,7 @@ class Preparation(SpeciesPreparation):
         ebird = self.get_csv(self.ebird, sep=',', usecols=mandatory_columns)  # Load CSV data into DataFrame
 
         # Clean data
-        ebird = ebird.dropna(subset=mandatory_columns, errors='ignore')  # Drop rows with missing mandatory columns
+        ebird = ebird.dropna(subset=mandatory_columns)  # Drop rows with missing mandatory columns
         ebird['OBSERVATION DATE'] = pd.to_datetime(
             ebird['OBSERVATION DATE'], errors='coerce'
         )

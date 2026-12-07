@@ -1,14 +1,20 @@
 from invoke import task
 
-from src.models.per_species.time_based_hashmap_deep_network.Evaluation import Evaluation
-
+from src.models.per_species.time_based_hashmap_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
+from src.models.per_species.past_month_hashmap_deep_network.Evaluation import Evaluation as PastMonthEvaluation
 @task
-def eval(c):
+def eval(c, visualize=False):
     """
     Evaluate the model for a specific species population distribution prediction based on time.
 
     Args:
         c: The context object provided by Invoke.
+        visualize: Generate and open test-set heatmap comparisons.
     """
-    evaluation = Evaluation(name="PeregrineFalconModel", species_name="Antigone canadensis")
-    evaluation.test_model(rebuild=True, verbose=True, early_stopping=True)
+    evaluation = PastMonthEvaluation(name="prev_based_hashmap_deep_network", species_name="Antigone canadensis")
+    evaluation.test_model(
+        rebuild=True,
+        verbose=True,
+        early_stopping=True,
+        visualize=visualize,
+    )

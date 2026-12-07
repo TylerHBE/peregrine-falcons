@@ -30,12 +30,12 @@ class Training(SpeciesTraining):
         self.model = keras.Sequential([
             # Input layer: expects an array of 20 features
             layers.Input(shape=(self.input_columns.__len__(),)), 
-            # Hidden layer 1: 64 neurons, ReLU activation function
-            layers.Dense(64, activation="relu"), 
-            # Hidden layer 2: 128 neurons, ReLU activation function
-            layers.Dense(128, activation="relu"), 
-            # Hidden layer 3: 256 neurons, ReLU activation function
-            layers.Dense(256, activation="relu"), 
+            # Hidden layer 1: 2000 neurons, ReLU activation function
+            layers.Dense(20, activation="relu"), 
+            # Hidden layer 2: 2400 neurons, ReLU activation function
+            layers.Dense(200, activation="relu"), 
+            # Hidden layer 3: 2000 neurons, ReLU activation function
+            layers.Dense(2000, activation="relu"), 
             # Output layer: 1 neuron with Sigmoid activation for binary probability (0 to 1)
             layers.Dense(self.output_columns.__len__(), activation="relu") 
         ])

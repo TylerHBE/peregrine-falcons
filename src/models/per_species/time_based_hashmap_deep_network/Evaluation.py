@@ -11,5 +11,5 @@ class Evaluation(SpeciesEvaluation):
         self.training_module = Training(name=name, prep=self.prep, species_name=species_name)
 
 if __name__ == "__main__":
-    evaluation = Evaluation(name="PeregrineFalconModel", species_name="Antigone canadensis")
+    evaluation = Evaluation(name="time_based_hashmap_deep_network", species_name="Antigone canadensis")
     evaluation.test_model(rebuild=False, verbose=True, early_stopping=True)
