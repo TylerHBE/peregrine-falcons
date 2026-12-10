@@ -13,3 +13,12 @@ weekly eBird inputs and calendar features. The monthly JMA CO₂ value is associ
 with each ISO week by the month containing its Thursday. Start with
 `examples/prepare_q1.py` and `requirements-q1.txt`; the multichannel model is in
 `src/models/CO2_multichannel_deep_network`.
+
+
+## Q3: selected weekly previous-distribution preprocessing
+
+The [Q3 module and README](src/q3_preprocessing/README.md) prepare global 2° weekly
+inputs: raw previous-week observation records plus training-standardized ISO year
+and sine/cosine ISO week. See [methods and verified results](docs/q3_preprocessing.md)
+and `requirements-q3.txt`. Explicit NumPy/model adapters document the integration
+boundary with the existing DataFrame trainer. Large data and GPU artifacts are excluded.

@@ -1,0 +1,22 @@
+{
+  "bird_transformation": "raw observation-record counts",
+  "calendar_columns": [
+    "iso_year_zscore",
+    "week_sin",
+    "week_cos"
+  ],
+  "calendar_enabled": true,
+  "calendar_phase": "2*pi*target_ISO_week/53",
+  "condition": "c0-raw__calendar-on",
+  "format_version": 1,
+  "parameters": {
+    "training_first_index": 0,
+    "training_first_week": "1985-02-11",
+    "training_last_index": 1736,
+    "training_last_week": "2018-05-21",
+    "training_weeks": 1737,
+    "year_mean": 2001.2602187679909,
+    "year_std": 9.614156142905413
+  },
+  "temporal_resolution": "ISO weekly Monday-Sunday"
+}
