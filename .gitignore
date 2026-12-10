@@ -7,3 +7,11 @@ smp.txt
 .env
 /src/data/
 model_visualizations
+# Generated Q2 arrays, caches and local environments
+/.cache/
+/artifacts/
+/.venv/
+__pycache__/
+
+# Small Q2 validation evidence is code-review material, not source data
+!/docs/q2_results/*.csv
