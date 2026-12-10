@@ -7,3 +7,8 @@ smp.txt
 .env
 /src/data/
 model_visualizations
+# Generated Q1 arrays, caches and local environments
+/.cache/
+/artifacts/
+/.venv/
+__pycache__/
