@@ -10,9 +10,12 @@ data = os.getenv("DATA_PATH", "src/data")
 # Preparation module base class for data preparation
 class PreparationModule(ABC):
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, species_name: str):
+        if species_name is None:
+            raise ValueError("species_name must be provided for PreparationModule.")
         print(f"Initializing PreparationModule with name: {name}")
-        self.name = name
+        self.name = name + "_" + species_name
+        self.species_name = species_name
         self.ebird = "shc"
         self.X_train = None
         self.X_test = None
@@ -69,7 +72,7 @@ class PreparationModule(ABC):
         return self.X_test, self.y_test
 
     @abstractmethod
-    def tensor_to_df(self, tensor) -> pd.DataFrame:
+    def tensor_to_df(self, tensor, year="", week="") -> pd.DataFrame:
         """
         Convert the output tensor to a pandas DataFrame.
 

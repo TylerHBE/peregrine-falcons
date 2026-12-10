@@ -1,8 +1,8 @@
 from invoke import task
 import subprocess
 
-from src.models.per_species.time_based_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
-from src.models.per_species.past_month_deep_network.Evaluation import Evaluation as PastMonthEvaluation
+from src.models.time_based_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
+from src.models.past_month_deep_network.Evaluation import Evaluation as PastMonthEvaluation
 
 @task
 def eval(c, visualize=False):

@@ -1,12 +1,12 @@
 from .Preparation import Preparation
-from ..SpeciesEvaluation import SpeciesEvaluation
+from src.EvaluationModule import EvaluationModule
 from .Train import Training
 
-class Evaluation(SpeciesEvaluation):
-    def __init__(self, name: str, species_name: str = None):
-        super().__init__(name=name, species_name=species_name)
-        if species_name is None:
-            raise ValueError("species_name must be provided for SpeciesEvaluation.")
+from typing import Optional
+
+class Evaluation(EvaluationModule):
+    def __init__(self, name: str, species_name: Optional[str] = None):
+        super().__init__(name, species_name)
         self.prep = Preparation(name=name, species_name=species_name)
         self.training_module = Training(name=name, prep=self.prep, species_name=species_name)
 

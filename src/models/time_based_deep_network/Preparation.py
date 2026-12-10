@@ -6,14 +6,14 @@
     abstract base class-> it also adds some initial required parameters to the constructor.
 """
 
-from ..SpeciesPreparation import SpeciesPreparation
+from src.PreparationModule import PreparationModule
 from src.heatmap_tools import long_hashmap, generate_wide, display_map
 
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 
-class Preparation(SpeciesPreparation):
+class Preparation(PreparationModule):
     def __init__(self, name: str, species_name: str):
         super().__init__(name, species_name)
         self.files = {

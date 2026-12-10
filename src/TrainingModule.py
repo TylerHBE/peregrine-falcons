@@ -4,13 +4,19 @@ from abc import ABC, abstractmethod
 import os
 import pandas as pd
 import keras
+from typing import Optional
 
 # Training module base class for building and training models
 class TrainingModule(ABC):
 
-    def __init__(self, name: str, prep: PreparationModule):
+    def __init__(
+        self, name: str, prep: PreparationModule, species_name: Optional[str]
+    ):
+        if species_name is None:
+            raise ValueError("species_name must be provided for TrainingModule.")
         print(f"Initializing TrainingModule with name: {name}")
-        self.name = name
+        self.name = name + "_" + species_name
+        self.species_name = species_name
         self.prep: PreparationModule = prep  # Initialize prep
         self.prep.prepare(rerun=False)  # Prepare the data
         self.model: keras.Model = None  # Initialize model to None

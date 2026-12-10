@@ -2,18 +2,21 @@
     Train.py
 
     This module contains the `Training` class for a model that predicts a specific species
-    population distribution based on time. The class inherits from the `SpeciesTraining` 
+    population distribution based on time. The class inherits from the `TrainingModule` 
     abstract base class and does the actual training.
 """
 
-from ..SpeciesTraining import SpeciesTraining
+from src.TrainingModule import TrainingModule
 from .Preparation import Preparation
 
+from typing import Optional
 import keras
 from keras import layers
 
-class Training(SpeciesTraining):
-    def __init__(self, name: str, prep: Preparation, species_name: str = None):
+class Training(TrainingModule):
+    def __init__(
+        self, name: str, prep: Preparation, species_name: Optional[str] = None
+    ):
         super().__init__(name, prep, species_name)
         self.X_train, self.y_train = self.prep.training_set()
         self.X_test, self.y_test = self.prep.test_set()

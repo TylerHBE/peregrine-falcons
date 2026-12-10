@@ -6,14 +6,15 @@
     abstract base class-> it also adds some initial required parameters to the constructor.
 """
 
-from ..SpeciesPreparation import SpeciesPreparation
+from src.PreparationModule import PreparationModule
 from src.heatmap_tools import long_hashmap, generate_wide, display_map
 
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
+from warnings import simplefilter 
 
-class Preparation(SpeciesPreparation):
+class Preparation(PreparationModule):
     def __init__(self, name: str, species_name: str):
         super().__init__(name, species_name)
         self.files = {
@@ -146,6 +147,7 @@ class Preparation(SpeciesPreparation):
         )
         if (heatmap_values < 0).any().any():
             raise ValueError("Heatmap input counts cannot be negative.")
+        simplefilter(action="ignore", category=pd.errors.PerformanceWarning) # The below line causes some warnings which may be safely ignored.
         transformed[heatmap_columns] = np.log1p(heatmap_values)
         return transformed
 
