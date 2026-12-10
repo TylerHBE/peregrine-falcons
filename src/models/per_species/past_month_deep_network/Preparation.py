@@ -215,6 +215,9 @@ class Preparation(SpeciesPreparation):
         ebird['OBSERVATION DATE'] = pd.to_datetime(
             ebird['OBSERVATION DATE'], errors='coerce'
         )
+        ebird = ebird.loc[
+            ebird["OBSERVATION DATE"] >= pd.Timestamp("1960-01-01")
+        ].copy()
         ebird['OBSERVATION COUNT'] = pd.to_numeric(
             ebird['OBSERVATION COUNT'], errors='coerce'
         ).fillna(1)
