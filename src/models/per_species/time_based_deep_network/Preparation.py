@@ -37,9 +37,14 @@ class Preparation(SpeciesPreparation):
         :param rerun: Boolean flag to indicate whether to reprocess the data.
         :return: A pandas DataFrame containing the prepared data.
         """
-        if not self.wide.empty and not self.coordinate.empty and not rerun:
+        if (
+            not self.wide.empty
+            and not self.coordinate.empty
+            and {"year", "week"}.issubset(self.wide.columns)
+            and not rerun
+        ):
 
-            input_columns = ["year","month"]
+            input_columns = ["year","week"]
 
             X = self.wide[input_columns]
             y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns), errors='ignore')
@@ -76,7 +81,7 @@ class Preparation(SpeciesPreparation):
         self.wide = wide  # Store the prepared wide DataFrame
         self.coordinate = coordinate  # Store the prepared coordinate DataFrame
 
-        input_columns = ["year","month"]
+        input_columns = ["year","week"]
         
         X = self.wide[input_columns]
         y = self.wide.drop(columns=(["Unnamed: 0"] + input_columns), errors='ignore')
@@ -87,7 +92,7 @@ class Preparation(SpeciesPreparation):
 
         return self.wide
 
-    def tensor_to_df(self, tensor, year="", month="") -> pd.DataFrame:
+    def tensor_to_df(self, tensor, year="", week="") -> pd.DataFrame:
         """
         Convert the output tensor to a pandas DataFrame.
 
@@ -98,9 +103,9 @@ class Preparation(SpeciesPreparation):
             raise ValueError("Coordinate data is not available. Call prepare() first.")
         
         df = pd.DataFrame(columns=self.wide.columns).drop(columns="Unnamed: 0", errors='ignore')
-        df.loc[len(df)] = np.concatenate(([year, month], tensor))
+        df.loc[len(df)] = np.concatenate(([year, week], tensor))
 
-        df = df.melt(id_vars=['year', 'month'],var_name='pos', value_name='Count')
+        df = df.melt(id_vars=['year', 'week'],var_name='pos', value_name='Count')
         df['pos'] = pd.to_numeric(df['pos'], errors='raise').astype('int64')
         df = df.merge(self.coordinate, on="pos")
 

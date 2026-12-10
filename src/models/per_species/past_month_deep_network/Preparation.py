@@ -12,6 +12,7 @@ from src.heatmap_tools import long_hashmap, generate_wide, display_map
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
+from warnings import simplefilter 
 
 class Preparation(SpeciesPreparation):
     def __init__(self, name: str, species_name: str):
@@ -51,8 +52,8 @@ class Preparation(SpeciesPreparation):
             raise ValueError("Coordinate positions must be unique.")
         return coordinate
 
-    def _month_pairs(self) -> pd.DataFrame:
-        date_columns = ["year", "month"]
+    def _week_pairs(self) -> pd.DataFrame:
+        date_columns = ["year", "week"]
         heatmap_columns = [
             column for column in self.wide.columns
             if column not in date_columns and column != "Unnamed: 0"
@@ -61,37 +62,40 @@ class Preparation(SpeciesPreparation):
             raise ValueError("Wide heatmap data does not contain any position columns.")
 
         current = self.wide.drop(columns="Unnamed: 0", errors="ignore").copy()
-        month_dates = pd.DataFrame({
-            "year": pd.to_numeric(current["year"], errors="raise").astype(int),
-            "month": pd.to_numeric(current["month"], errors="raise").astype(int),
-            "day": 1,
-        })
-        month_keys = pd.to_datetime(
-            month_dates, errors="raise"
-        ).dt.to_period("M")
-        if month_keys.duplicated().any():
-            raise ValueError("Wide heatmap data must contain one row per month.")
+        year_weeks = (
+            pd.to_numeric(current["year"], errors="raise").astype(int).astype(str)
+            + "-W"
+            + pd.to_numeric(current["week"], errors="raise").astype(int)
+            .astype(str)
+            .str.zfill(2)
+            + "-1"
+        )
+        week_keys = pd.to_datetime(
+            year_weeks, format="%G-W%V-%u", errors="raise"
+        ).dt.to_period("W-SUN")
+        if week_keys.duplicated().any():
+            raise ValueError("Wide heatmap data must contain one row per week.")
 
-        current["_previous_month"] = month_keys - 1
+        current["_previous_week"] = week_keys - 1
         previous = current[date_columns + heatmap_columns].copy()
-        previous["_month"] = month_keys
+        previous["_week"] = week_keys
         previous = previous.rename(
             columns={column: f"p_{column}" for column in heatmap_columns}
         )
 
         paired = current.merge(
             previous.drop(columns=date_columns),
-            left_on="_previous_month",
-            right_on="_month",
+            left_on="_previous_week",
+            right_on="_week",
             how="inner",
             validate="one_to_one",
         )
-        paired = paired.drop(columns=["_previous_month", "_month"])
+        paired = paired.drop(columns=["_previous_week", "_week"])
         input_columns = [f"p_{column}" for column in heatmap_columns]
         return paired[date_columns + input_columns + heatmap_columns]
 
     def _set_train_test(self, prepared: pd.DataFrame) -> None:
-        date_columns = ["year", "month"]
+        date_columns = ["year", "week"]
         heatmap_columns = [
             column for column in self.wide.columns
             if column not in date_columns and column != "Unnamed: 0"
@@ -101,7 +105,7 @@ class Preparation(SpeciesPreparation):
         ]
         if prepared.empty:
             raise ValueError(
-                "At least one pair of consecutive monthly heatmaps is required."
+                "At least one pair of consecutive weekly heatmaps is required."
             )
         X_train, X_test, self.y_train, self.y_test = train_test_split(
             prepared[input_columns],
@@ -116,9 +120,9 @@ class Preparation(SpeciesPreparation):
         self, inputs: pd.DataFrame, fit: bool = False
     ) -> pd.DataFrame:
         years = pd.to_numeric(inputs["year"], errors="raise").astype(float)
-        months = pd.to_numeric(inputs["month"], errors="raise").astype(float)
-        if not months.between(1, 12).all():
-            raise ValueError("Month values must be between 1 and 12.")
+        weeks = pd.to_numeric(inputs["week"], errors="raise").astype(float)
+        if not weeks.between(1, 53).all():
+            raise ValueError("Week values must be between 1 and 53.")
 
         if fit:
             self.year_mean = float(years.mean())
@@ -130,24 +134,25 @@ class Preparation(SpeciesPreparation):
 
         transformed = pd.DataFrame(index=inputs.index)
         transformed["year_scaled"] = (years - self.year_mean) / self.year_scale
-        month_radians = 2 * np.pi * months / 12
-        transformed["month_sin"] = np.sin(month_radians)
-        transformed["month_cos"] = np.cos(month_radians)
+        week_radians = 2 * np.pi * weeks / 53
+        transformed["week_sin"] = np.sin(week_radians)
+        transformed["week_cos"] = np.cos(week_radians)
 
         heatmap_columns = [
             column for column in inputs.columns
-            if column not in ["year", "month"]
+            if column not in ["year", "week"]
         ]
         heatmap_values = inputs[heatmap_columns].apply(
             pd.to_numeric, errors="raise"
         )
         if (heatmap_values < 0).any().any():
             raise ValueError("Heatmap input counts cannot be negative.")
+        simplefilter(action="ignore", category=pd.errors.PerformanceWarning) # The below line causes some warnings which may be safely ignored.
         transformed[heatmap_columns] = np.log1p(heatmap_values)
         return transformed
 
     def persistence_baseline_metrics(self) -> dict[str, float]:
-        """Measure copying the previous month's heatmap on the test split."""
+        """Measure copying the previous week's heatmap on the test split."""
         if self.X_test is None or self.y_test is None:
             raise ValueError("Data has not been prepared. Call prepare() first.")
 
@@ -166,10 +171,10 @@ class Preparation(SpeciesPreparation):
         }
 
     def test_metadata(self) -> pd.DataFrame:
-        """Return target-month dates aligned to the prepared test-set rows."""
+        """Return target ISO year/week aligned to the prepared test-set rows."""
         if self.y_test is None or self.prepared.empty:
             raise ValueError("Data has not been prepared. Call prepare() first.")
-        return self.prepared.loc[self.y_test.index, ["year", "month"]]
+        return self.prepared.loc[self.y_test.index, ["year", "week"]]
 
     def prepare(self, rerun=False) -> pd.DataFrame:
         """
@@ -179,18 +184,23 @@ class Preparation(SpeciesPreparation):
         :param rerun: Boolean flag to indicate whether to reprocess the data.
         :return: A pandas DataFrame containing the prepared data.
         """
-        if not self.wide.empty and not self.coordinate.empty and not rerun:
+        if (
+            not self.wide.empty
+            and not self.coordinate.empty
+            and {"year", "week"}.issubset(self.wide.columns)
+            and not rerun
+        ):
             heatmap_columns = [
                 column for column in self.wide.columns
-                if column not in ["year", "month", "Unnamed: 0"]
+                if column not in ["year", "week", "Unnamed: 0"]
             ]
             expected_columns = (
-                ["year", "month"]
+                ["year", "week"]
                 + [f"p_{column}" for column in heatmap_columns]
                 + heatmap_columns
             )
             if self.prepared.empty or list(self.prepared.columns) != expected_columns:
-                self.prepared = self._month_pairs()
+                self.prepared = self._week_pairs()
                 self.prepared.to_csv(self.files["prepared"], index=False)
             self._set_train_test(self.prepared)
             return self.wide
@@ -221,15 +231,15 @@ class Preparation(SpeciesPreparation):
         self.wide = wide  # Store the prepared wide DataFrame
         self.coordinate = coordinate  # Store the prepared coordinate DataFrame
 
-        self.prepared = self._month_pairs()
+        self.prepared = self._week_pairs()
         self.prepared.to_csv(self.files["prepared"], index=False)
         self._set_train_test(self.prepared)
 
         return self.wide
 
-    def tensor_to_df(self, tensor, year="", month="") -> pd.DataFrame:
+    def tensor_to_df(self, tensor, year="", week="") -> pd.DataFrame:
         """
-        Convert a current-month output tensor to a coordinate-enriched DataFrame.
+        Convert a weekly output tensor to a coordinate-enriched DataFrame.
 
         :param tensor: The output tensor to be converted.
         :return: A pandas DataFrame containing the converted data.
@@ -239,7 +249,7 @@ class Preparation(SpeciesPreparation):
 
         heatmap_columns = [
             column for column in self.wide.columns
-            if column not in ["year", "month", "Unnamed: 0"]
+            if column not in ["year", "week", "Unnamed: 0"]
         ]
         values = np.asarray(tensor).reshape(-1)
         if len(values) != len(heatmap_columns):
@@ -252,10 +262,10 @@ class Preparation(SpeciesPreparation):
             )
 
         df = pd.DataFrame([values], columns=heatmap_columns)
-        df.insert(0, "month", month)
+        df.insert(0, "week", week)
         df.insert(0, "year", year)
         df = df.melt(
-            id_vars=["year", "month"],
+            id_vars=["year", "week"],
             var_name="pos",
             value_name="Count",
         )

@@ -59,7 +59,7 @@ class Training(SpeciesTraining):
         baseline = self.prep.persistence_baseline_metrics()
         if verbose:
             print(
-                "Previous-month baseline (test set): "
+                "Previous-week baseline (test set): "
                 f"MAE={baseline['mae']:.4f}, "
                 f"RMSE={baseline['rmse']:.4f}, "
                 f"total-count MAE={baseline['total_count_mae']:.4f}"

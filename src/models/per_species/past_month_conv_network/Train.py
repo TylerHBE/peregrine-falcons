@@ -2,7 +2,7 @@
     Train.py
 
     This module contains the `Training` class for a model that predicts a specific species
-    population distribution from the previous month's heatmap. The class inherits from the
+    population distribution from the previous week's heatmap. The class inherits from the
     `SpeciesTraining` abstract base class and performs the model training.
 """
 
@@ -19,7 +19,7 @@ class Training(SpeciesTraining):
         self.X_test, self.y_test = self.prep.test_set()
         self.input_columns = self.X_train.columns
         self.output_columns = self.y_train.columns
-        self.calendar_columns = ["year_scaled", "month_sin", "month_cos"]
+        self.calendar_columns = ["year_scaled", "week_sin", "week_cos"]
         self.heatmap_columns = [f"p_{column}" for column in self.output_columns]
         self.num_heatmap_cells = len(self.output_columns)
 
@@ -27,7 +27,7 @@ class Training(SpeciesTraining):
         if list(self.input_columns) != expected_input_columns:
             raise ValueError(
                 "Input columns must contain calendar features followed by "
-                "the previous-month heatmap cells."
+                "the previous-week heatmap cells."
             )
         self.grid_shape = self._get_grid_shape()
 
@@ -72,7 +72,7 @@ class Training(SpeciesTraining):
         )(feature_input)
 
         # Keep calendar features in a separate branch, then broadcast them over
-        # the grid so convolutional filters can condition on the target month.
+        # the grid so convolutional filters can condition on the target week.
         calendar = layers.Cropping1D(
             cropping=(0, self.num_heatmap_cells),
             name="calendar_features",
@@ -166,7 +166,7 @@ class Training(SpeciesTraining):
         baseline = self.prep.persistence_baseline_metrics()
         if verbose:
             print(
-                "Previous-month baseline (test set): "
+                "Previous-week baseline (test set): "
                 f"MAE={baseline['mae']:.4f}, "
                 f"RMSE={baseline['rmse']:.4f}, "
                 f"total-count MAE={baseline['total_count_mae']:.4f}"

@@ -18,6 +18,7 @@ class Evaluation(SpeciesEvaluation):
         rebuild: bool = False,
         verbose: bool = True,
         early_stopping: bool = False,
+        return_df: bool = False,
         visualize: bool = False,
     ) -> None:
         """Evaluate the model and optionally open test-set heatmap comparisons."""
@@ -25,18 +26,19 @@ class Evaluation(SpeciesEvaluation):
             rebuild=rebuild,
             verbose=verbose,
             early_stopping=early_stopping,
+            return_df=return_df
         )
         if visualize:
             self._visualize_test_set()
 
     def _visualize_test_set(self) -> None:
-        """Save actual/predicted maps for every test month and open one report."""
+        """Save actual/predicted maps for every test week and open one report."""
         X_test, y_test = self.prep.test_set()
-        total_test_months = len(y_test)
-        if total_test_months == 0:
+        total_test_weeks = len(y_test)
+        if total_test_weeks == 0:
             raise ValueError("The test set is empty; no heatmaps can be generated.")
         print(
-            f"Visualization progress: 0% (0/{total_test_months} test months)",
+            f"Visualization progress: 0% (0/{total_test_weeks} test weeks)",
             flush=True,
         )
         predictions = self.training_module.model.predict(X_test, verbose=0)
@@ -45,7 +47,7 @@ class Evaluation(SpeciesEvaluation):
                 "The model prediction count does not match the test-set size."
             )
 
-        # A single lazy-loading report avoids opening a separate browser tab per month.
+        # A single lazy-loading report avoids opening a separate browser tab per week.
         output_dir = Path.cwd() / "model_visualizations" / f"{Path(self.name).name}_test_comparison"
         output_dir.mkdir(parents=True, exist_ok=True)
         metadata = self.prep.test_metadata().loc[y_test.index]
@@ -54,17 +56,17 @@ class Evaluation(SpeciesEvaluation):
 
         for row_number, (index, actual_values) in enumerate(y_test.iterrows()):
             year = int(metadata.loc[index, "year"])
-            month = int(metadata.loc[index, "month"])
-            actual_file = f"actual_{row_number:04d}_{year}_{month:02d}.html"
-            predicted_file = f"predicted_{row_number:04d}_{year}_{month:02d}.html"
+            week = int(metadata.loc[index, "week"])
+            actual_file = f"actual_{row_number:04d}_{year}_W{week:02d}.html"
+            predicted_file = f"predicted_{row_number:04d}_{year}_W{week:02d}.html"
             hidden = " hidden" if row_number else ""
             aria_hidden = "true" if row_number else "false"
 
             actual_df = self.prep.tensor_to_df(
-                actual_values.to_numpy(), year=year, month=month
+                actual_values.to_numpy(), year=year, week=week
             )
             predicted_df = self.prep.tensor_to_df(
-                predictions[row_number], year=year, month=month
+                predictions[row_number], year=year, week=week
             )
             (output_dir / actual_file).write_text(
                 self.prep.display_df(actual_df), encoding="utf-8"
@@ -75,20 +77,20 @@ class Evaluation(SpeciesEvaluation):
 
             comparison_sections.append(
                 f"""
-                <section class="comparison-slide" data-month="{year}-{month:02d}"
+                <section class="comparison-slide" data-week="{year}-W{week:02d}"
                     aria-hidden="{aria_hidden}"{hidden}>
-                    <h2 class="month-title">{year}-{month:02d}</h2>
+                    <h2 class="week-title">{year}-W{week:02d}</h2>
                     <div class="maps">
                         <article class="map-card">
                             <h3>Actual</h3>
                             <iframe src="{escape(actual_file, quote=True)}"
-                                title="Actual heatmap for {year}-{month:02d}"
+                                title="Actual heatmap for {year}-W{week:02d}"
                                 loading="lazy"></iframe>
                         </article>
                         <article class="map-card">
                             <h3>Predicted</h3>
                             <iframe src="{escape(predicted_file, quote=True)}"
-                                title="Predicted heatmap for {year}-{month:02d}"
+                                title="Predicted heatmap for {year}-W{week:02d}"
                                 loading="lazy"></iframe>
                         </article>
                     </div>
@@ -97,18 +99,18 @@ class Evaluation(SpeciesEvaluation):
             )
 
             completed = row_number + 1
-            completed_percent = completed * 100 // total_test_months
+            completed_percent = completed * 100 // total_test_weeks
             progress_limit = min(completed_percent // 10 * 10, 90)
             while next_progress <= progress_limit:
                 print(
                     f"Visualization progress: {next_progress}% "
-                    f"({completed}/{total_test_months} test months)",
+                    f"({completed}/{total_test_weeks} test weeks)",
                     flush=True,
                 )
                 next_progress += 10
 
         first_date = metadata.iloc[0]
-        first_month = f"{int(first_date['year'])}-{int(first_date['month']):02d}"
+        first_week = f"{int(first_date['year'])}-W{int(first_date['week']):02d}"
         report = f"""<!DOCTYPE html>
         <html lang="en">
         <head>
@@ -180,9 +182,9 @@ class Evaluation(SpeciesEvaluation):
                     font-size: 0.8rem;
                     font-variant-numeric: tabular-nums;
                 }}
-                .slide-month {{ display: block; font-size: 1.05rem; font-weight: 700; }}
+                .slide-week {{ display: block; font-size: 1.05rem; font-weight: 700; }}
                 .comparison-slide[hidden] {{ display: none; }}
-                .month-title {{ font-size: 1.5rem; margin: 1.5rem 0 1rem; }}
+                .week-title {{ font-size: 1.5rem; margin: 1.5rem 0 1rem; }}
                 .maps {{ display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; }}
                 .map-card {{
                     background: #fff;
@@ -214,16 +216,16 @@ class Evaluation(SpeciesEvaluation):
                 <header class="page-header">
                     <p class="eyebrow">Model evaluation</p>
                     <h1>{escape(self.name)}</h1>
-                    <p class="subtitle">Actual and predicted heatmaps for each test month.</p>
+                    <p class="subtitle">Actual and predicted heatmaps for each test week.</p>
                 </header>
-                <nav class="toolbar" aria-label="Test month navigation">
-                    <button id="previous-month" type="button" aria-label="Previous test month"
+                <nav class="toolbar" aria-label="Test week navigation">
+                    <button id="previous-week" type="button" aria-label="Previous test week"
                         disabled>&larr; Previous</button>
                     <div class="slide-status" aria-live="polite">
                         <span id="slide-count" class="slide-count">1 / {len(comparison_sections)}</span>
-                        <span id="slide-month" class="slide-month">{first_month}</span>
+                        <span id="slide-week" class="slide-week">{first_week}</span>
                     </div>
-                    <button id="next-month" type="button" aria-label="Next test month">
+                    <button id="next-week" type="button" aria-label="Next test week">
                         Next &rarr;</button>
                 </nav>
                 <!-- Keep one pair visible at a time; each map loads only as it is visited. -->
@@ -233,10 +235,10 @@ class Evaluation(SpeciesEvaluation):
                 const slides = Array.from(
                     document.querySelectorAll(".comparison-slide")
                 );
-                const previousButton = document.getElementById("previous-month");
-                const nextButton = document.getElementById("next-month");
+                const previousButton = document.getElementById("previous-week");
+                const nextButton = document.getElementById("next-week");
                 const slideCount = document.getElementById("slide-count");
-                const slideMonth = document.getElementById("slide-month");
+                const slideWeek = document.getElementById("slide-week");
                 let activeSlide = 0;
 
                 function showSlide(index) {{
@@ -248,7 +250,7 @@ class Evaluation(SpeciesEvaluation):
                     }});
                     slideCount.textContent =
                         (activeSlide + 1) + " / " + slides.length;
-                    slideMonth.textContent = slides[activeSlide].dataset.month;
+                    slideWeek.textContent = slides[activeSlide].dataset.week;
                     previousButton.disabled = activeSlide === 0;
                     nextButton.disabled = activeSlide === slides.length - 1;
                 }}
@@ -270,7 +272,7 @@ class Evaluation(SpeciesEvaluation):
             raise RuntimeError(f"Could not open heatmap comparison: {report_path}")
         print(
             f"Visualization progress: 100% "
-            f"({total_test_months}/{total_test_months} test months)",
+            f"({total_test_weeks}/{total_test_weeks} test weeks)",
             flush=True,
         )
 
