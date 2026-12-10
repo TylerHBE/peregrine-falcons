@@ -1,8 +1,8 @@
 from invoke import task
 import subprocess
 
-from src.models.per_species.time_based_hashmap_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
-from src.models.per_species.past_month_hashmap_deep_network.Evaluation import Evaluation as PastMonthEvaluation
+from src.models.per_species.time_based_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
+from src.models.per_species.past_month_deep_network.Evaluation import Evaluation as PastMonthEvaluation
 
 @task
 def eval(c, visualize=False):
@@ -13,12 +13,15 @@ def eval(c, visualize=False):
         c: The context object provided by Invoke.
         visualize: Generate and open test-set heatmap comparisons.
     """
+    print("Running evaluation.")
     evaluation = PastMonthEvaluation(name="prev_based_hashmap_deep_network", species_name="Antigone canadensis")
-    run_tensorBoard()
+    if visualize == True:
+        run_tensorBoard()
     evaluation.test_model(
         rebuild=True,
         verbose=True,
         early_stopping=True,
+        return_df=True,
         visualize=visualize,
     )
 
