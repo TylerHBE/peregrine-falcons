@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "condition": "c0-raw__c2-minmax__calendar-off",
+  "parameters": {
+    "temperature_minimum": -71.54145812988281,
+    "temperature_maximum": 40.787750244140625,
+    "training_months": 552,
+    "training_first_month": "1969-03",
+    "training_last_month": "2015-02"
+  },
+  "temperature_units": "Celsius",
+  "calendar_enabled": false,
+  "calendar_columns": [
+    "year_zscore",
+    "month_sin",
+    "month_cos"
+  ],
+  "calendar_policy": "zeros; disable or mask the calendar embedding after its bias"
+}
