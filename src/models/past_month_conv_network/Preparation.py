@@ -271,6 +271,7 @@ class Preparation(PreparationModule):
             value_name="Count",
         )
         df["pos"] = pd.to_numeric(df["pos"], errors="raise").astype("int64")
+
         return df.merge(self.coordinate, on="pos", validate="one_to_one")
 
     def display_df(self, df: pd.DataFrame) -> str:

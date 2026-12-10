@@ -1,4 +1,4 @@
-"""Selected monthly Q1 preparation; imports no neural framework."""
+"""Selected weekly Q1 preparation; imports no neural framework."""
 from .preparation import CO2Preparation
 from .scaling import Q1Scaler
 from .geometry import flatten_maps, restore_maps

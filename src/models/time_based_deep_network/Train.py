@@ -22,6 +22,7 @@ class Training(TrainingModule):
         self.X_test, self.y_test = self.prep.test_set()
         self.input_columns = self.X_train.columns  # Get the input feature columns
         self.output_columns = self.y_train.columns  # Get the output target columns
+        print("Finished initialization of training module")
 
     def build_model(self) -> keras.Model:
         """

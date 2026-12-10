@@ -16,12 +16,14 @@ class Evaluation(EvaluationModule):
         verbose: bool = True,
         early_stopping: bool = False,
         visualize: bool = False,
+        return_df: bool = False
     ) -> None:
         super().test_model(
             rebuild=rebuild,
             verbose=verbose,
             early_stopping=early_stopping,
             visualize=visualize,
+            return_df=return_df
         )
 
 if __name__ == "__main__":

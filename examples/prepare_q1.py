@@ -2,8 +2,8 @@
 import argparse
 from pathlib import Path
 import numpy as np
-from src.q1_preprocessing import CO2Preparation
-from src.q1_preprocessing.io import write_json
+from src.models.q1_preprocessing import CO2Preparation
+from src.models.q1_preprocessing.io import write_json
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     prep.scaler.save(output/'scaler.json')
     write_json(output/'splits.json',prep.split)
     write_json(output/'provenance.json',prep.manifest)
-    print('Exported monthly Q1 inputs:',output)
+    print('Exported weekly Q1 inputs:',output)
     print('Geographic:',X.shape,X.dtype,'Calendar:',prep.calendar_inputs().shape,'Targets:',y.shape,y.dtype)
     print('Target period:',prep.dates[0],'to',prep.dates[-1])
     print('No CNN executed. See docs/q1_preprocessing.md for model integration.')

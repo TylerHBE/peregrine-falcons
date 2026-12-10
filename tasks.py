@@ -3,9 +3,18 @@ import subprocess
 
 from src.models.time_based_deep_network.Evaluation import Evaluation as TimeBasedEvaluation
 from src.models.past_month_deep_network.Evaluation import Evaluation as PastMonthEvaluation
+from src.models.past_month_conv_network.Evaluation import Evaluation as ConvPastEvaluation
+from src.models.CO2_multichannel_deep_network.Evaluation import Evaluation as CO2DeepEvaluationModule
+
+models: dict = {
+    "TimeBasedEvaluation": TimeBasedEvaluation,
+    "PastMonthEvaluation": PastMonthEvaluation,
+    "ConvPastEvaluation": ConvPastEvaluation,
+    "CO2DeepEvaluationModule": CO2DeepEvaluationModule
+}
 
 @task
-def eval(c, visualize=False):
+def eval(c, model, visualize=False):
     """
     Evaluate the model for a specific species population distribution prediction based on time.
 
@@ -14,9 +23,11 @@ def eval(c, visualize=False):
         visualize: Generate and open test-set heatmap comparisons.
     """
     print("Running evaluation.")
-    evaluation = PastMonthEvaluation(name="prev_based_hashmap_deep_network", species_name="Antigone canadensis")
-    if visualize == True:
-        run_tensorBoard()
+    if model not in models.keys():
+        print("Model must be one of the following: ", models.keys())
+        raise KeyError("Incorrect model name")
+
+    evaluation = models[model](name=model, species_name="Antigone canadensis")
     evaluation.test_model(
         rebuild=True,
         verbose=True,
@@ -27,14 +38,9 @@ def eval(c, visualize=False):
 
 def run_tensorBoard():
     try:
-        result = subprocess.run(
+        subprocess.Popen(
             ["tensorboard", "--logdir=./logs"],
-            capture_output=True,  # Captures stdout and stderr
-            text=True,            # Returns output as a string instead of bytes
-            check=True            # Raises CalledProcessError if the command fails
         )
-
-        print("Output:", result.stdout.strip())
 
     except subprocess.CalledProcessError as e:
         print("Command failed with error:", e.stderr)

@@ -69,5 +69,6 @@ class TrainingModule(ABC):
 
         :return: The trained and saved Keras model.
         """
+        print("Starting model training.")
         self.train_model(verbose=verbose, early_stopping=early_stopping)  # Train the model
         return self.save_model()  # Save and return the trained model

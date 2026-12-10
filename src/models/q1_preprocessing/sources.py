@@ -6,7 +6,8 @@ from netCDF4 import Dataset, num2date
 from .io import digest_file, identity, read_json, write_json
 from .geometry import cell_indices, overlap_weights, regrid
 
-SOURCE_ALGORITHM = 'global2deg-area-overlap-record-count-v2-audit-duplicates'
+BIRD_SOURCE_ALGORITHM = 'global2deg-area-overlap-record-count-v3-iso-weeks'
+CO2_SOURCE_ALGORITHM = 'global2deg-area-overlap-co2-v2'
 
 
 def fingerprint(path):
@@ -16,16 +17,16 @@ def fingerprint(path):
 
 def bird_maps(path, cache, *, species_name, rerun=False):
     source = fingerprint(path)
-    key = identity(dict(source=source, species_name=species_name, algorithm=SOURCE_ALGORITHM))
+    key = identity(dict(source=source, species_name=species_name, algorithm=BIRD_SOURCE_ALGORITHM))
     folder = Path(cache)/('birds-'+key[:16])
     if (folder/'manifest.json').exists() and not rerun:
         meta = read_json(folder/'manifest.json')
-        return np.load(folder/'maps.npy', mmap_mode='r'), pd.PeriodIndex(meta['months'], freq='M'), meta
+        return np.load(folder/'maps.npy', mmap_mode='r'), pd.PeriodIndex(meta['weeks'], freq='W-SUN'), meta
     folder.mkdir(parents=True, exist_ok=True)
     counts, seen, audits = {}, set(), dict(rows=0, other_species_records=0, invalid_dates=0, invalid_coordinates=0,
         invalid_either=0, duplicate_identifier_rows=0, missing_identifiers=0,
         duplicate_policy='Audit repeated nonempty identifiers; count every valid source record',
-        x_records=0, valid_records=0, observed_month_count=0)
+        x_records=0, valid_records=0, observed_week_count=0)
     for chunk in pd.read_csv(path, dtype=str, keep_default_na=False, chunksize=250000):
         audits['rows'] += len(chunk)
         required = {'SCIENTIFIC NAME', 'OBSERVATION DATE', 'LATITUDE', 'LONGITUDE', 'GLOBAL UNIQUE IDENTIFIER', 'OBSERVATION COUNT'}
@@ -57,45 +58,45 @@ def bird_maps(path, cache, *, species_name, rerun=False):
         valid = valid_geo & valid_date
         audits['x_records'] += int((chunk['OBSERVATION COUNT'].eq('X').to_numpy() & valid).sum())
         audits['valid_records'] += int(valid.sum())
-        months = dates[valid].dt.to_period('M').astype(str).to_numpy()
+        weeks = dates[valid].dt.to_period('W-SUN').astype(str).to_numpy()
         y, x = cell_indices(lat[valid], lon[valid])
         cells = y*180+x
-        for month in np.unique(months):
-            counts.setdefault(month, np.zeros(16200, dtype=np.int64))
-            counts[month] += np.bincount(cells[months == month], minlength=16200)
-    months = sorted(counts)
-    if not months:
+        for week in np.unique(weeks):
+            counts.setdefault(week, np.zeros(16200, dtype=np.int64))
+            counts[week] += np.bincount(cells[weeks == week], minlength=16200)
+    weeks = sorted(counts)
+    if not weeks:
         raise ValueError('No valid observation records for species '+species_name)
-    maps = np.stack([counts[m].reshape(90,180) for m in months]).astype(np.float32)
+    maps = np.stack([counts[w].reshape(90,180) for w in weeks]).astype(np.float32)
     if int(maps.sum(dtype=np.float64)) != audits['valid_records']:
         raise AssertionError('Observation-record count conservation failed')
-    audits['observed_month_count'] = len(months)
-    all_months = pd.period_range(months[0], months[-1], freq='M')
-    audits['missing_reporting_months'] = [str(m) for m in all_months if str(m) not in counts]
-    meta = dict(source=source, algorithm=SOURCE_ALGORITHM, key=key, months=months, audit=audits,
-                missing_policy='A month with no species reports is missing, never imputed as zero')
+    audits['observed_week_count'] = len(weeks)
+    all_weeks = pd.period_range(weeks[0], weeks[-1], freq='W-SUN')
+    audits['missing_reporting_weeks'] = [str(w) for w in all_weeks if str(w) not in counts]
+    meta = dict(source=source, algorithm=BIRD_SOURCE_ALGORITHM, key=key, weeks=weeks, audit=audits,
+                missing_policy='A week with no species reports is missing, never imputed as zero')
     np.save(folder/'maps.npy', maps)
     write_json(folder/'manifest.json', meta)
-    return maps, pd.PeriodIndex(months, freq='M'), meta
+    return maps, pd.PeriodIndex(weeks, freq='W-SUN'), meta
 
 
-def longest_continuous(months):
-    months = pd.PeriodIndex(sorted(set(months)), freq='M')
-    if not len(months):
-        raise ValueError('No common reporting months')
-    breaks = np.flatnonzero(np.diff(months.asi8) != 1)+1
+def longest_continuous(weeks):
+    weeks = pd.PeriodIndex(sorted(set(weeks)), freq='W-SUN')
+    if not len(weeks):
+        raise ValueError('No common reporting weeks')
+    breaks = np.flatnonzero(np.diff(weeks.asi8) != 1)+1
     # Prefer most recent if two runs have the same length.
-    runs = np.split(np.arange(len(months)), breaks)
-    best = max(runs, key=lambda r: (len(r), months[r[-1]].ordinal))
+    runs = np.split(np.arange(len(weeks)), breaks)
+    best = max(runs, key=lambda r: (len(r), weeks[r[-1]].ordinal))
     if len(best) < 2:
-        raise ValueError('No consecutive reporting months')
-    return months[best]
+        raise ValueError('No consecutive reporting weeks')
+    return weeks[best]
 
 
 def co2_maps(path, cache, *, rerun=False):
     """JMA co2_surf monthly ppm, with spherical-area-weighted footprint overlap."""
     source = fingerprint(path)
-    key = identity(dict(source=source, variable='co2_surf', algorithm=SOURCE_ALGORITHM))
+    key = identity(dict(source=source, variable='co2_surf', algorithm=CO2_SOURCE_ALGORITHM))
     folder = Path(cache)/('co2_surf-'+key[:16])
     if (folder/'manifest.json').exists() and not rerun:
         meta = read_json(folder/'manifest.json')
@@ -122,7 +123,7 @@ def co2_maps(path, cache, *, rerun=False):
                 raise ValueError('Missing CO2 measurements; no silent fill is allowed')
             maps[start:start+len(block)] = regrid(np.asarray(block),wy,wx)
         maps.flush()
-        meta = dict(source=source,key=key,algorithm=SOURCE_ALGORITHM,variable='co2_surf',units='ppm',
+        meta = dict(source=source,key=key,algorithm=CO2_SOURCE_ALGORITHM,variable='co2_surf',units='ppm',
             months=months.astype(str).tolist(),source_shape=list(var.shape),target_shape=list(maps.shape),
             regridding='Spherical-area weighted geographic footprint overlap; periodic longitude',
             source_version=getattr(ds,'source_data_version',None))

@@ -3,6 +3,7 @@ from .TrainingModule import TrainingModule
 
 from abc import ABC, abstractmethod
 from html import escape
+import numpy as np
 import os
 import pandas as pd
 from pathlib import Path
@@ -39,10 +40,16 @@ class EvaluationModule(ABC):
             if self.training_module.fetch_model() == False:
                 print("Model not found. Please train the model first.")
                 return
+
+        print("Building model...")
         self.training_module.build_model()
+        print("built model")
+
         self.training_module.train_save_model(verbose=verbose, early_stopping=early_stopping)
+        print("Trained model")
+
         # Evaluate model performance on validation data
-        test_set = self.prep.test_set()
+        test_set = self._get_test_set()
         model: keras.Model = self.training_module.model
         metrics = model.evaluate(test_set[0], test_set[1], return_dict=True)
         print(
@@ -60,7 +67,11 @@ class EvaluationModule(ABC):
                 return rows.drop(columns=["year", "week"])
 
             actual = pd.DataFrame()
-            for i, row in enumerate(actual_tensors.itertuples(index=False)):
+            if isinstance(actual_tensors, pd.DataFrame):
+                actual_rows = actual_tensors.itertuples(index=False)
+            else:
+                actual_rows = np.asarray(actual_tensors)
+            for i, row in enumerate(actual_rows):
                 records = apply_transformation(row, i)
                 actual = pd.concat([actual, records])
                 
@@ -75,9 +86,13 @@ class EvaluationModule(ABC):
         if visualize:
             self._visualize_test_set()
 
+    def _get_test_set(self):
+        """Return the model inputs and targets used by evaluation."""
+        return self.prep.test_set()
+
     def _visualize_test_set(self) -> None:
         """Save actual/predicted maps for every test week and open one report."""
-        X_test, y_test = self.prep.test_set()
+        X_test, y_test = self._get_test_set()
         total_test_weeks = len(y_test)
         if total_test_weeks == 0:
             raise ValueError("The test set is empty; no heatmaps can be generated.")
@@ -91,34 +106,55 @@ class EvaluationModule(ABC):
                 "The model prediction count does not match the test-set size."
             )
 
+        if isinstance(y_test, pd.DataFrame):
+            y_values = y_test.to_numpy()
+            if isinstance(X_test, pd.DataFrame) and {"year", "week"}.issubset(X_test.columns):
+                metadata = X_test.loc[y_test.index, ["year", "week"]]
+            else:
+                metadata_provider = getattr(self.prep, "test_metadata", None)
+                if metadata_provider is None:
+                    raise ValueError(
+                        "Preparation must provide test metadata for heatmap visualization."
+                    )
+                metadata = metadata_provider().loc[y_test.index]
+            metadata_rows = [metadata.loc[index] for index in y_test.index]
+        else:
+            y_values = np.asarray(y_test)
+            if y_values.ndim == 1:
+                y_values = y_values.reshape(1, -1)
+            if y_values.ndim != 2:
+                raise ValueError("Test targets must be a 2D array of heatmap values.")
+            metadata_provider = getattr(self.prep, "test_metadata", None)
+            if metadata_provider is None:
+                raise ValueError(
+                    "Preparation must provide test metadata for heatmap visualization."
+                )
+            metadata = metadata_provider()
+            if len(metadata) != len(y_values):
+                raise ValueError(
+                    "The test metadata count does not match the test-set size."
+                )
+            metadata_rows = [metadata.iloc[index] for index in range(len(metadata))]
+
         output_dir = (
             Path.cwd()
             / "model_visualizations"
             / f"{Path(self.name).name}_test_comparison"
         )
         output_dir.mkdir(parents=True, exist_ok=True)
-        if {"year", "week"}.issubset(X_test.columns):
-            metadata = X_test.loc[y_test.index, ["year", "week"]]
-        else:
-            metadata_provider = getattr(self.prep, "test_metadata", None)
-            if metadata_provider is None:
-                raise ValueError(
-                    "Preparation must provide test metadata for heatmap visualization."
-                )
-            metadata = metadata_provider().loc[y_test.index]
         comparison_sections = []
         next_progress = 10
 
-        for row_number, (index, actual_values) in enumerate(y_test.iterrows()):
-            year = int(metadata.loc[index, "year"])
-            week = int(metadata.loc[index, "week"])
+        for row_number, actual_values in enumerate(y_values):
+            year = int(metadata_rows[row_number]["year"])
+            week = int(metadata_rows[row_number]["week"])
             actual_file = f"actual_{row_number:04d}_{year}_W{week:02d}.html"
             predicted_file = f"predicted_{row_number:04d}_{year}_W{week:02d}.html"
             hidden = " hidden" if row_number else ""
             aria_hidden = "true" if row_number else "false"
 
             actual_df = self.prep.tensor_to_df(
-                actual_values.to_numpy(), year=year, week=week
+                actual_values, year=year, week=week
             )
             predicted_df = self.prep.tensor_to_df(
                 predictions[row_number], year=year, week=week

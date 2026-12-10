@@ -1,13 +1,14 @@
-# Q1: selected monthly CO₂ preprocessing
+# Q1: weekly CO₂ preprocessing
 
 **Question:** Predict the latitudinal and longitudinal distribution of bird
 population at a given time for a given species based on CO₂ levels.
 The operational target is **reported observation records**, not a population census.
 
-The selected recipe is **`c0-raw__c1-minmax__calendar-on`** with Tyler's convolutional
-encoder/decoder structure, adapted to multichannel maps in PyTorch. It had the lowest
-pooled validation MSE in the Sandhill Crane study. The persistence-correction model
-did not improve the selected validation result.
+eBird records are aggregated by ISO week. JMA CO₂ is still monthly; each ISO week is
+associated with the monthly value for the month containing its Thursday. No weekly
+CO₂ values are inferred. The selected preprocessing recipe is
+**`c0-raw__c1-minmax__iso-week-calendar-on`**. Historical monthly study scores below
+do not validate this weekly aggregation or the new Keras model.
 
 ## Quick start
 
@@ -30,7 +31,7 @@ as source records. Invalid coordinates/dates are excluded and counted in the aud
 
 The combined JMA surface-CO₂ NetCDF and acquisition documentation are available in
 the project's [JMA release](https://github.com/TylerHBE/peregrine-falcons/releases/tag/jma-co2-2026-12-09).
-Use `co2_surf`, monthly means in ppm, with `time`, `latitude` and `longitude` dimensions.
+Use `co2_surf`, monthly values in ppm, with `time`, `latitude` and `longitude` dimensions.
 The source global grid is aligned using spherical-area-weighted geographic footprint
 overlap with periodic longitude. Input files are never edited.
 
@@ -41,7 +42,7 @@ files outside the code commit. Preparation requires no GPU and runs no CNN.
 ## Python API and model contract
 
 ```python
-from src.q1_preprocessing import CO2Preparation
+from src.models.q1_preprocessing import CO2Preparation
 
 prep = CO2Preparation(
     name="q1_co2",
@@ -51,8 +52,8 @@ prep = CO2Preparation(
 ).prepare()
 
 X_train, y_train = prep.training_set()       # NHWC maps, raw-count targets
-train_inputs = prep.model_inputs(prep.split["development"], layout="NCHW")
-geographic = train_inputs["geographic"]      # [N,5,90,180] for PyTorch
+train_inputs = prep.model_inputs(prep.split["development"], layout="NHWC")
+geographic = train_inputs["geographic"]      # [N,90,180,5] for Keras
 calendar = train_inputs["calendar"]          # [N,3], supplied separately
 X_test, y_test = prep.test_set()
 
@@ -69,62 +70,62 @@ explicitly NumPy rather than the DataFrames used by the repository's weekly mode
 `to_model_inputs(X, layout="NCHW")` adapts canonical NHWC arrays for PyTorch;
 `layout="NHWC"` retains the conventional Keras image layout.
 
-**Current integration boundary:** `master` at `c48fbed` uses weekly calendar/heatmap
-DataFrames. This contribution preserves the **monthly** temporal resolution used
-in the validated Q1 experiment. It is not directly interchangeable with
-`src/models/past_month_conv_network/Train.py`. A monthly multichannel model must accept
-the geographic and calendar arrays separately, embed the three calendar values into
-eight ReLU features, broadcast them over the grid, and concatenate them with the five
-geographic channels before the existing convolutional structure. Targets retain
-Tyler's x-major flattening. Weekly aggregation and its calendar period would require
-a separate experiment; these scores do not apply to that change.
+**Model integration:** `src/models/CO2_multichannel_deep_network` accepts the
+geographic and calendar arrays separately, embeds the three calendar values into
+eight ReLU features, broadcasts them over the grid, and concatenates them with the
+five geographic channels. Targets retain Tyler's x-major flattening. Its training
+uses the final expanding validation fold, leaving the final test period untouched.
+Historical monthly scores below do not apply to this weekly model.
 
 Canonical geographic inputs are float32 **`[N,90,180,5]`**, on a fixed global 2° grid.
 Rows run south to north; columns run west to east.
 
 | Channel | Meaning | Transformation |
 |---|---|---|
-| 0 | Previous month's observation-record count | Raw; no log1p |
-| 1 | Current month's JMA surface CO₂, ppm | Training-fitted min–max |
+| 0 | Previous week's observation-record count | Raw; no log1p |
+| 1 | Current week's JMA surface CO₂, ppm | Monthly value, training-fitted min–max |
 | 2 | Unused temperature | Exactly zero |
 | 3 | x position, west→east | Fixed [-1,1] |
 | 4 | y position, south→north | Fixed [-1,1] |
 
-The separate float32 calendar array `[N,3]` is target year standardized with the
-training-month mean/population standard deviation, `sin(2π(month−1)/12)`, and
-`cos(2π(month−1)/12)`. Year is not clipped; the seasonal pair is not fitted or scaled.
-CO₂ min–max parameters pool training months/cells. Future values can lie outside
+The separate float32 calendar array `[N,3]` is ISO year standardized with the
+training-week mean/population standard deviation, `sin(2π(week−1)/53)`, and
+`cos(2π(week−1)/53)`. Year is not clipped; the seasonal pair is not fitted or scaled.
+CO₂ min–max parameters pool training weeks/cells. Future values can lie outside
 [0,1]; they are not clipped. Zero-range CO₂ and constant-year fits use denominator 1.
 
-Targets are float32 **`[N,16200]`**, current-month raw observation-record counts.
+Targets are float32 **`[N,16200]`**, current-week raw observation-record counts.
 The lookup is **`pos = x * 90 + y`**. `flatten_maps`/`restore_maps` are reversible
 between global maps and these positions. `tensor_to_df` returns one coordinate-enriched
 map; `display_df` renders it without requiring a neural framework.
 
 ## Time alignment and fitted parameters
 
-Use the longest continuous overlap of bird reporting months and CO₂ months; drop
-the first month when constructing lagged bird inputs. A month with no reported
-records is missing, not an all-zero map. Within a reported month, unreported cells
+Use the longest continuous overlap of bird reporting weeks and available monthly CO₂
+values; drop the first week when constructing lagged bird inputs. A week with no reported
+records is missing, not an all-zero map. Within a reported week, unreported cells
 have zero counts. Dates/source hashes, coverage exclusions and audits are retained.
 
 The default split is chronological: earliest floor(80% × samples) for development,
 latest 20% for testing. Three expanding folds lie entirely within development.
-The default scaler fits only development months. `fit_scaler(train_indices)` creates
+The default scaler fits only development weeks. `fit_scaler(train_indices)` creates
 an independent training-only fold scaler and does not change the default scaler.
 
-For the studied data: **479 target months, February 1985–December 2024**;
+The historical monthly study used **479 target months, February 1985–December 2024**;
 development **February 1985–December 2016 (383)**; test **January 2017–December 2024 (96)**.
-The selected refit used 19 epochs, median of validation best epochs 19/5/24.
+These counts do not describe the weekly dataset.
 
-The saved [reference scaler](../src/q1_preprocessing/reference_scaler.json) reproduces
-the selected full-development parameters: CO₂ minimum **327.2122497558594 ppm**,
+The saved [reference scaler](../src/models/q1_preprocessing/reference_scaler.json) is
+for the legacy monthly experiment and is not compatible with the weekly scaler format.
+Its full-development parameters were: CO₂ minimum **327.2122497558594 ppm**,
 maximum **437.50140380859375 ppm**; year mean **2000.5404699738904**, population
-standard deviation **9.211061960616155**. Load it explicitly with `scaler_path=...`
-only when reproducing that fitted model. For different data/training periods,
-fit a new scaler on the appropriate training months.
+standard deviation **9.211061960616155**. It cannot be used with the weekly model;
+fit a weekly scaler on the appropriate training period.
 
-## Evidence and limits
+## Legacy monthly evidence and limits
+
+The following results are from the earlier monthly study only; they are not
+validation results for the current weekly preprocessing or model.
 
 | Model / condition | Validation MSE | Follow-up test MSE |
 |---|---:|---:|
@@ -139,7 +140,8 @@ declared refit batch order; its 206.740238 score is exploratory because earlier 
 outcomes were already inspected. Single-seed results do not establish stability.
 
 This selection was tested on **Sandhill Crane only**; five-species transfer is
-outstanding. Current-month CO₂ makes predictions conditional, not advance forecasts.
+outstanding. Current-week CO₂ (using a monthly source value) makes predictions
+conditional, not advance forecasts.
 Year may capture reporting effort. These results do not establish a causal CO₂ effect
 or isolate CO₂'s incremental contribution beyond birds/calendar.
 
