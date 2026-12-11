@@ -1,5 +1,5 @@
+
 *.csv
-!/site/src/data/seasonal_latitude_summary.csv
 *.pyc
 *.v2
 smp.txt
@@ -7,7 +7,14 @@ smp.txt
 ./_pycache_/*
 .env
 /src/data/
+
 model_visualizations
+
+# macOS metadata
+.DS_Store
+
+# Observable Framework generated cache
+**/.observablehq/cache/
 
 # Generated arrays, caches, and local environments
 /.cache/
