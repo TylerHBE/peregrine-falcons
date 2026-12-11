@@ -28,3 +28,7 @@ __pycache__/
 
 # Compact Q3 validation evidence belongs in code review
 !/docs/q3_results/*.csv
+
+# Geographic explainer datasets required for Observable
+!/site/src/data/grid_counts.csv
+!/site/src/data/observation_sample.csv
