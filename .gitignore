@@ -7,3 +7,9 @@ smp.txt
 *.pyc
 *.v2
 model_visualizations
+
+# macOS metadata
+.DS_Store
+
+# Observable Framework generated cache
+**/.observablehq/cache/
