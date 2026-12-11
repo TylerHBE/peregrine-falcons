@@ -1,11 +1,13 @@
+
 *.csv
+*.pyc
+*.v2
 smp.txt
 /src/out/
 ./_pycache_/*
 .env
 /src/data/
-*.pyc
-*.v2
+
 model_visualizations
 
 # macOS metadata
@@ -13,3 +15,12 @@ model_visualizations
 
 # Observable Framework generated cache
 **/.observablehq/cache/
+
+# Generated Q2/Q3 arrays, caches and local environments
+/.cache/
+/artifacts/
+/.venv/
+__pycache__/
+
+# Compact Q3 validation evidence belongs in code review
+!/docs/q3_results/*.csv

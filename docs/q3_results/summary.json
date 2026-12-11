@@ -1,0 +1,69 @@
+{
+  "attempts": 71,
+  "best_calendar_on": "c0-raw__calendar-on",
+  "best_calendar_on_mse_increase_percent": 0.0,
+  "best_calendar_on_validation_mse": 0.869034728700419,
+  "calendar": "on",
+  "calendar_scaler": {
+    "columns": [
+      "iso_year",
+      "week_sin",
+      "week_cos"
+    ],
+    "parameters": {
+      "training_first_index": 0,
+      "training_last_index": 1736,
+      "training_weeks": 1737,
+      "year_mean": 2001.2602187679909,
+      "year_std": 9.614156142905413
+    },
+    "transformed_columns": [
+      "iso_year_zscore",
+      "week_sin",
+      "week_cos"
+    ]
+  },
+  "exploratory": true,
+  "failed_attempts": 15,
+  "jobs_needing_retry": 13,
+  "persistence_test_mse": 17.563165034766566,
+  "persistence_validation_mse": 0.9302067569361476,
+  "planned_jobs": 56,
+  "recipe": "c0-raw",
+  "reference_scaler": {
+    "parameters": {
+      "0": {
+        "maximum": 1263.0,
+        "mean": 0.02745158034641819,
+        "method": "raw",
+        "minimum": 0.0,
+        "std": 1.5969163997393887,
+        "training_first_index": 0,
+        "training_last_index": 1736,
+        "training_weeks": 1737
+      }
+    },
+    "recipe": {
+      "0": "raw"
+    }
+  },
+  "refit_epochs": 8,
+  "refit_learning_rate": 0.001,
+  "scaling_generalization": "Selected for Sandhill Crane with the Softplus Tyler CNN and this validation protocol",
+  "selected_test_health_passed": true,
+  "successful_jobs": 56,
+  "targets": "unscaled reported observation-record counts",
+  "test_mse": 15.564619370298495,
+  "test_mse_improvement_percent": 11.379188548942732,
+  "test_used_for_selection": false,
+  "transfer_to_other_species_tested": false,
+  "unhealthy_test_conditions": [
+    "c0-minmax__calendar-on"
+  ],
+  "validation_mse": 0.869034728700419,
+  "validation_mse_improvement_percent": 6.576175434073706,
+  "winner": "c0-raw__calendar-on",
+  "run_key": "594d05a047175425858da064e32a3bfe6d73931108c43c2ec95d4d725465b810",
+  "bundle_fingerprint": "65329820c979c4cf1381b865d8c8dac38492082d12d70ee5f7787a81ddc7ada0",
+  "temporal_resolution": "ISO weekly Monday-Sunday"
+}

@@ -23,6 +23,7 @@ const seasonalLatitudeData = await FileAttachment(
       <a href="#introduction">Introduction</a>
       <a href="#exploration">Exploration</a>
       <a href="#eda">EDA</a>
+      <a href="#model-structure">Model design</a>
       <a href="#questions">Predictive questions</a>
       <a href="#decisions">Decisions</a>
       <a href="#discussion">Conclusions</a>
@@ -36,7 +37,7 @@ const seasonalLatitudeData = await FileAttachment(
   <div class="hero-meta">
     <div><span class="meta-label">Team</span><div class="meta-value">Peregrine Falcons</div></div>
     <div><span class="meta-label">Members</span><div class="meta-value"><a href="mailto:tylerhickersonbe@gmail.com">Tyler Hickerson</a> · <a href="mailto:adriansancheza7@gmail.com">Adrian Sanchez</a> · <a href="mailto:MaxSchleuning@gmail.com">Max Schleuning</a></div></div>
-    <div><span class="meta-label">Focus areas</span><div class="meta-value placeholder">[Tyler: sections …] · [Adrian: Visualization] · [Max: Model Evaluation]</div></div>
+    <div><span class="meta-label">Focus areas</span><div class="meta-value placeholder">[Tyler: Model Training] · [Adrian: Visualization] · [Max: Model Preparation]</div></div>
   </div>
 </header>
 <div class="report-body">
@@ -51,7 +52,8 @@ const seasonalLatitudeData = await FileAttachment(
       <div class="purpose-copy">
         <h3 class="subhead">Why study migration?</h3>
         <p>Bird migration connects ecosystems across continents. Understanding its timing and geography can help researchers investigate how species respond to seasonal cycles, changing habitats, and environmental conditions. This project uses eBird observations as the working foundation for testing whether historical, seasonal, and eventually environmental signals can predict geographic patterns in reported Sandhill Crane observations.</p>
-        <p>The intended audience is a DATA 3301 reader who needs to understand both the analytical choices and their limits. Our contribution is a transparent comparison of multiple predictive approaches, grounded in a documented spatial-temporal data-preparation workflow rather than claims about individually tracked birds or population size.</p>
+        <h4>What is the ebird dataset?</h4>
+        <p>The eBird dataset is a massive, open-access global collection of bird observations—well over one billion records—crowdsourced from birders and managed by the Cornell Lab of Ornithology.</p>
       </div>
     </div>
   </div>
@@ -143,10 +145,77 @@ const seasonalLatitudeData = await FileAttachment(
     </div>
   </div>
 </section>
+<section id="model-structure">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-index">04 / Model structure</div>
+      <div><h2>From a route to a map of observations.</h2><p class="section-intro">Before choosing a network, we had to decide what “predicting migration” should mean when our source data consists of sightings rather than tracked journeys.</p></div>
+    </div>
+    <div class="purpose-grid">
+      <div class="section-index">Choosing a target</div>
+      <div class="purpose-copy">
+        <h3 class="subhead">Why consider a vector?</h3>
+        <p>One tempting first step is to calculate the center of all sightings in one week, calculate it again the next week, and draw an arrow between the two centers. The arrow's direction would summarize where observations shifted, while its length would summarize how far. That compact description could work when a population moves as one coherent group.</p>
+        <h3 class="subhead">What if the population does not move as one?</h3>
+        <p>Imagine two subpopulations moving in opposite directions, with one group larger than the other. A single average vector would be pulled toward the larger group's movement; the smaller group's movement could disappear, or the two movements could partly cancel. The result would describe neither group's actual pattern well. A single point or vector loses the very spatial structure we want to predict.</p>
+        <h3 class="subhead">Could we predict every bird's route?</h3>
+        <p>That would require observations linked to individual birds over time. eBird records sightings, not continuous tracks of identified birds, so the necessary trajectories are not available in this dataset. We could try to infer groups by clustering sightings, but then we would need to keep each cluster's identity stable as groups split, merge, or overlap. That creates a difficult tracking problem before prediction even begins.</p>
+        <h3 class="subhead">A heatmap keeps multiple groups visible</h3>
+        <p>Instead, we place observations into geographic cells and record how many reports fall in each one. Separate concentrations can appear in separate parts of the map at the same time, and the grid keeps the input and target dimensions fixed from week to week. The model predicts this spatial field rather than a route for any one bird.</p>
+        <div class="callout">A predicted heatmap describes reported observation patterns. It is not an individual migration path or a direct census of bird populations.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="model-selection">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-index">05 / Model selection</div>
+      <div><h2>Choose a model that can read a map.</h2><p class="section-intro">Once the target was a heatmap, the next question was how to map a large set of spatial inputs to a large set of spatial outputs.</p></div>
+    </div>
+    <div class="purpose-grid">
+      <div class="section-index">Why neural networks?</div>
+      <div class="purpose-copy">
+        <p>A heatmap is not a short list of measurements: it contains a value for every geographic cell, and the value in one place may depend on patterns elsewhere. Neural networks provide a flexible way to learn these relationships from examples. Image models offered a useful analogy because both images and heatmaps are arranged on a grid.</p>
+      </div>
+    </div>
+    <div class="planning-grid">
+      <article class="plan-card"><span class="plan-kicker">Deep / dense network</span><h3>Let every cell inform every other cell</h3><p>After the grid is flattened, dense layers can learn broad relationships between distant locations and additional features. The trade-off is that flattening removes explicit neighborhood structure, and a dense layer over tens of thousands of values can require many parameters. This makes the dense model a useful contrast, but its size must be considered.</p></article>
+      <article class="plan-card"><span class="plan-kicker">Convolutional network</span><h3>Learn patterns in nearby cells</h3><p>Convolutional filters look at local neighborhoods and reuse the same weights across the map. This matches the fact that nearby cells may form meaningful spatial patterns and avoids learning a separate set of weights for every location. Encoder–decoder layers and skip connections help combine broad context with fine map detail.</p></article>
+      <article class="plan-card"><span class="plan-kicker">Model comparison</span><h3>Treat architecture as a hypothesis</h3><p>Dense networks can represent broad interactions; convolutional networks encode a stronger assumption about local spatial structure. Neither is automatically better for these observations. We compare them using the same species, target period, temporal split, and metrics, then report the evidence and let it speak for itself.</p></article>
+    </div>
+  </div>
+</section>
+<section id="model-preparation">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-index">06 / Model preparation</div>
+      <div><h2>Turn sightings into aligned examples.</h2><p class="section-intro">The preparation choices determine what one training example represents, how locations line up, and which historical records are eligible.</p></div>
+    </div>
+    <div class="planning-grid">
+      <article class="plan-card"><span class="plan-kicker">1 · Time and target</span><h3>Pair this week with last week</h3><p>For the current multichannel models, eBird records are grouped into ISO weeks (Monday through Sunday) and mapped to cells. The previous week's bird map is an input; the current week's map is the target. Weekly aggregation preserves more timing detail and yields more examples than monthly aggregation, which led us to pick it over months as our training rows are already quite limited. Weeks without reports are kept as gaps rather than silently filled with zero maps; the preparation uses a continuous overlap and drops its first week to form lagged pairs.</p></article>
+      <article class="plan-card"><span class="plan-kicker">2 · Spatial grids</span><h3>Dynamic cell bins</h3><p>It's important to use a dynamic number of bins as otherwise they can be stretched in unpredictable ways. Some of our models split based on convenient latitude and longitude boundaries, while others use population distributions to determine an appropriate cell size.</p></article>
+      <article class="plan-card"><span class="plan-kicker">3 · Inputs and coverage</span><h3>Maintaining data quality</h3><p>Q1 adds monthly JMA surface CO₂; Q2 adds monthly ERA5 2 m temperature, converted from Kelvin to Celsius. A weekly example receives the monthly environmental value for the month containing that ISO week's Thursday—the source remains monthly, not a measured weekly value. Environmental scaling is fitted on training weeks and cells only. eBird coverage and data quality vary over time, so the project has used 2000 as a cutoff so as to maintain data quality. Finally, a cell count represents observation records, not the number of individual birds.</p></article>
+    </div>
+  </div>
+</section>
+<section id="model-training">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-index">07 / Model training</div>
+      <div><h2>Test whether the learned pattern travels forward.</h2><p class="section-intro">A model can appear successful if future information leaks into training, so the split and preprocessing are part of the model design—not afterthoughts.</p></div>
+    </div>
+    <div class="planning-grid">
+      <article class="plan-card"><span class="plan-kicker">Implementation</span><h3>Learn a map-to-map relationship</h3><p>Keras builds and trains the dense and convolutional networks. In the weekly multichannel models, each example combines spatial inputs—including the previous bird heatmap and the selected environmental features—and predicts a 16,200-cell map of raw observation-record counts. The loss is mean squared error; MAE and RMSE provide interpretable cell-level summaries.</p></article>
+      <article class="plan-card"><span class="plan-kicker">Validation</span><h3>Choose settings before the final test</h3><p>The current Q1/Q2 models validate on expanding chronological folds: each fold trains on earlier weeks and validates on the next block. The final time block is reserved for testing. Scalers are fitted separately on each training fold, preventing validation and test values from influencing the fitted ranges. Older model families used different split strategies, so their scores should not be treated as directly comparable to the newer chronological evaluations.</p></article>
+      <article class="plan-card"><span class="plan-kicker">Interpretation</span><h3>Compare against persistence</h3><p>A simple benchmark predicts that this week's map will match the previous week's map. The neural network is useful only if it improves on that baseline under the same test conditions. Because the environmental inputs are monthly values assigned to their corresponding weeks, these runs are conditional predictions—not advance weather or climate forecasts—and predictive association alone does not show that CO₂ or temperature caused a change in bird movement.</p></article>
+    </div>
+  </div>
+</section>
 <section id="questions">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">04 / Modeling</div>
+      <div class="section-index">08 / Modeling</div>
       <div><h2>Predictive questions.</h2></div>
     </div>
     <details class="question" name="question-explorer">
@@ -175,14 +244,14 @@ const seasonalLatitudeData = await FileAttachment(
       </div>
     </details>
     <details class="question" name="question-explorer">
-      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 03</span><div><h3>Can the previous month’s geographic distribution predict the next month’s distribution?</h3><p>This question comes directly from the execution plan. It isolates temporal persistence, then tests whether adding contextual features improves on that signal.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
+      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 03</span><div><h3>Can the previous week’s geographic distribution predict the next week’s distribution?</h3><p>This question isolates temporal persistence, then tests whether adding contextual features improves on that signal.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
       <div class="q-grid">
-        <div class="q-block"><h4>1 — Question</h4><p>For a fixed species and spatial grid, can last month’s observation distribution predict the latitude-longitude distribution recorded next month? This establishes a time-based benchmark for the human- and environment-feature questions.</p><p class="placeholder">[Confirm the final forecast horizon, species, grid definition, and whether the target is counts, normalized density, or presence by cell.]</p></div>
-        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> eBird observations aggregated into consecutive monthly geographic grids.<br><strong>Target:</strong> <span class="placeholder">[Next month’s final grid representation.]</span><br><strong>Features:</strong> previous month’s grid; <span class="placeholder">[List any lag, season, or contextual additions.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Persistence, monthly average, or another simple predictor.]</span><br><strong>Split:</strong> <span class="placeholder">[Temporal holdout that prevents future information entering training.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Cell-level error plus a distribution-similarity metric and why each fits.]</span></p></div>
-        <div class="q-block full"><h4>3 — Approaches tried</h4><p>Compare the planned K-nearest-neighbors baseline, a time-based neural-network approach if it runs end-to-end, and a version that adds human or environmental features. Include simpler alternatives if the grid representation or model family changes.</p><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Persistence baseline</td><td class="placeholder">[Copy / seasonal average definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>KNN</td><td class="placeholder">[Lagged grid, k, weighting]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Time-based model</td><td class="placeholder">[Architecture / features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Context-enhanced model</td><td class="placeholder">[Lagged grid + approved contextual features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 3. Evaluate every alternative on the same held-out months. Keep failed or discarded approaches visible with a brief reason.</p></div>
+        <div class="q-block"><h4>1 — Question</h4><p>For a fixed species and spatial grid, can last week’s observation distribution predict the latitude-longitude distribution recorded the following week? This establishes a time-based benchmark for the human- and environment-feature questions.</p><p class="placeholder">[Confirm the species, grid definition, and whether the target is counts, normalized density, or presence by cell.]</p></div>
+        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> eBird observations aggregated into consecutive weekly geographic grids.<br><strong>Target:</strong> <span class="placeholder">[Next week’s final grid representation.]</span><br><strong>Features:</strong> previous week’s grid; <span class="placeholder">[List any seasonal or contextual additions.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Persistence or another simple predictor.]</span><br><strong>Split:</strong> <span class="placeholder">[Temporal holdout that prevents future information entering training.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Cell-level error plus a distribution-similarity metric and why each fits.]</span></p></div>
+        <div class="q-block full"><h4>3 — Approaches tried</h4><p>Compare the planned K-nearest-neighbors baseline, a time-based neural-network approach if it runs end-to-end, and a version that adds human or environmental features. Include simpler alternatives if the grid representation or model family changes.</p><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Persistence baseline</td><td class="placeholder">[Copy / seasonal average definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>KNN</td><td class="placeholder">[Lagged grid, k, weighting]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Time-based model</td><td class="placeholder">[Architecture / features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Context-enhanced model</td><td class="placeholder">[Lagged grid + approved contextual features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 3. Evaluate every alternative on the same held-out weeks. Keep failed or discarded approaches visible with a brief reason.</p></div>
         <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Document grid construction, normalization, handling of zero-heavy cells, lag creation, the exact temporal split, hyperparameter search, cross-validation within training only, and leakage checks. State software versions and a reproducible run order.]</p></div>
-        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report the final held-out performance beside the baseline and point out where prediction error is concentrated.]</p><div class="viz"><div class="viz-label">Figure 6 · Observed versus predicted distribution</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder for observed and predicted geographic distribution comparison"><g fill="#dce6d9"><rect x="18" y="20" width="190" height="76" rx="2"/><rect x="292" y="20" width="190" height="76" rx="2"/></g><g fill="#668269" opacity=".75"><circle cx="73" cy="63" r="20"/><circle cx="138" cy="48" r="12"/><circle cx="352" cy="61" r="18"/><circle cx="419" cy="51" r="13"/></g><g fill="#68766b" font-size="11"><text x="18" y="13">Observed holdout month</text><text x="292" y="13">Predicted holdout month</text><text x="219" y="62">vs.</text></g></svg><div class="viz-caption">Replace with same-scale maps or heatmaps; include a residual map if it makes error locations clearer.</div></div></div>
-        <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain whether persistence predicts the next month better than the chosen baseline. Discuss observation effort, grid resolution, sparse cells, unseen-year generalization, and why apparent similarity may not represent bird movement.]</p></div>
+        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report the final held-out performance beside the baseline and point out where prediction error is concentrated.]</p><div class="viz"><div class="viz-label">Figure 6 · Observed versus predicted distribution</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder for observed and predicted geographic distribution comparison"><g fill="#dce6d9"><rect x="18" y="20" width="190" height="76" rx="2"/><rect x="292" y="20" width="190" height="76" rx="2"/></g><g fill="#668269" opacity=".75"><circle cx="73" cy="63" r="20"/><circle cx="138" cy="48" r="12"/><circle cx="352" cy="61" r="18"/><circle cx="419" cy="51" r="13"/></g><g fill="#68766b" font-size="11"><text x="18" y="13">Observed holdout week</text><text x="292" y="13">Predicted holdout week</text><text x="219" y="62">vs.</text></g></svg><div class="viz-caption">Replace with same-scale maps or heatmaps; include a residual map if it makes error locations clearer.</div></div></div>
+        <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain whether persistence predicts the next week better than the chosen baseline. Discuss observation effort, grid resolution, sparse cells, unseen-year generalization, and why apparent similarity may not represent bird movement.]</p></div>
       </div>
     </details>
     <details class="question" name="question-explorer">
@@ -201,7 +270,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="decisions">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">06 / Reflection</div>
+      <div class="section-index">09 / Reflection</div>
       <div><h2>Decisions and reflection.</h2><p class="section-intro">A transparent record of the choices that shaped the project, the alternatives considered, and what we would change with hindsight.</p></div>
     </div>
     <div class="table-wrap decision-table">
@@ -224,7 +293,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="discussion">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">07 / Conclusions</div>
+      <div class="section-index">10 / Conclusions</div>
       <div><h2>Discussion and conclusions.</h2><p class="section-intro">Bringing the individual predictive questions together into one account of what the project has taught us.</p></div>
     </div>
     <div class="conclusion-grid">
@@ -244,7 +313,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="appendix">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">08 / Appendix</div>
+      <div class="section-index">11 / Appendix</div>
       <div><h2>OPTIONAL APPENDIX</h2><p class="section-intro">Keep supporting material accessible without interrupting the main report. The final reader should never need raw notebook output to understand the analysis.</p></div>
     </div>
     <div class="planning-grid">

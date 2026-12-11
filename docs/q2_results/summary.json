@@ -1,0 +1,64 @@
+{
+  "attempts": 250,
+  "best_calendar_on": "c0-raw__c2-minmax__calendar-on",
+  "best_calendar_on_mse_increase_percent": 12.441504425813111,
+  "best_calendar_on_validation_mse": 4.006578331936467,
+  "calendar": "off",
+  "exploratory": true,
+  "failed_attempts": 26,
+  "jobs_needing_retry": 20,
+  "persistence_test_mse": 489.1584545696776,
+  "persistence_validation_mse": 4.268496898670007,
+  "planned_jobs": 224,
+  "recipe": "c0-raw__c2-minmax",
+  "reference_scaler": {
+    "parameters": {
+      "0": {
+        "maximum": 2338.0,
+        "mean": 0.04214517355519771,
+        "method": "raw",
+        "minimum": 0.0,
+        "std": 2.8131782768752007,
+        "training_first_index": 0,
+        "training_last_index": 551,
+        "training_months": 552
+      },
+      "2": {
+        "maximum": 40.787750244140625,
+        "mean": 5.165869247269643,
+        "method": "minmax",
+        "minimum": -71.54145812988281,
+        "std": 20.99179187472695,
+        "training_first_index": 0,
+        "training_last_index": 551,
+        "training_months": 552
+      }
+    },
+    "recipe": {
+      "0": "raw",
+      "2": "minmax"
+    }
+  },
+  "refit_epochs": 13,
+  "refit_learning_rate": 0.001,
+  "scaling_generalization": "Selected for Sandhill Crane with the Softplus Tyler CNN and this validation protocol",
+  "selected_test_health_passed": true,
+  "successful_jobs": 224,
+  "targets": "unscaled reported observation-record counts",
+  "test_mse": 401.94661337907155,
+  "test_mse_improvement_percent": 17.82895509131658,
+  "test_used_for_selection": false,
+  "transfer_to_other_species_tested": false,
+  "unhealthy_test_conditions": [
+    "c0-minmax__c2-standard__calendar-off",
+    "c0-l2__c2-raw__calendar-off",
+    "c0-log1p_l2__c2-standard__calendar-on",
+    "c0-l2__c2-standard__calendar-off",
+    "c0-log1p_l2__c2-standard__calendar-off"
+  ],
+  "validation_mse": 3.5632557145123718,
+  "validation_mse_improvement_percent": 16.522002964963534,
+  "winner": "c0-raw__c2-minmax__calendar-off",
+  "run_key": "5492527653928e332e797128f1c0580376b4342f8c16fa5a9c38dbf4e4341454",
+  "bundle_fingerprint": "0befc7b809bb13dfe1171c4eaf015e9b870c45d565c6e4f97dba1fe6b87d3da1"
+}

@@ -1,0 +1,23 @@
+{
+  "format_version": 3,
+  "condition": "c0-raw__c1-minmax__calendar-on",
+  "split_method": "random_week_holdout",
+  "seed": 42,
+  "analysis_start_week": "2000-01-03",
+  "parameters": {
+    "co2_minimum": 350.8436584472656,
+    "co2_maximum": 455.22723388671875,
+    "year_mean": 2012.0383877159309,
+    "year_std": 7.268926879282514,
+    "training_weeks": 1042,
+    "training_first_week": "2000-01-10",
+    "training_last_week": "2024-12-23"
+  },
+  "co2_units": "ppm",
+  "calendar_columns": [
+    "iso_year_zscore",
+    "week_sin",
+    "week_cos"
+  ],
+  "source_bundle_fingerprint": "5e57030850b466147aa23aa3ef0ab6adbc37697eb2ccd945a3b6ca79b51d4d42"
+}

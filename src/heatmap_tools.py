@@ -84,8 +84,9 @@ def long_hashmap(species_name, df, std_dev_split):
     if species.empty:
         raise ValueError(f"No valid observations for {species_name}")
 
-    species['month'] = species['OBSERVATION DATE'].dt.month
-    species['year'] = species['OBSERVATION DATE'].dt.year
+    iso_dates = species['OBSERVATION DATE'].dt.isocalendar()
+    species['year'] = iso_dates['year'].astype(int)
+    species['week'] = iso_dates['week'].astype(int)
 
     # Generate bin boundaries
     lng_edges = create_bins(
@@ -118,7 +119,7 @@ def long_hashmap(species_name, df, std_dev_split):
     # Abstracted heatmap dataframe
     heatmap_df = (
         species.groupby(
-            ['x', 'y', 'month', 'year'],
+            ['x', 'y', 'year', 'week'],
             observed=True
         )
         .size()
@@ -176,7 +177,7 @@ def generate_wide(long_heatmap_df, coordinate_df):
     """
 
     wide_heatmap_df = long_heatmap_df.pivot_table(
-        index=['year', 'month'],
+        index=['year', 'week'],
         columns=['x', 'y'],
         values='count',
         aggfunc='sum',
