@@ -7,16 +7,16 @@ smp.txt
 .env
 /src/data/
 model_visualizations
-# Generated Q2 arrays, caches and local environments
+
+# Generated arrays, caches, and local environments
 /.cache/
 /artifacts/
 /.venv/
 __pycache__/
 
-# Generated Q3 arrays, caches and local environments
-/.cache/
-/artifacts/
-/.venv/
-__pycache__/
+# Downloaded release assets and partial archives
+*.zip
+*.zip.partial
+
 # Compact Q3 validation evidence belongs in code review
 !/docs/q3_results/*.csv

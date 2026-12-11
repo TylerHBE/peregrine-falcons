@@ -1,0 +1,2 @@
+# Keep the supplied eBird terms byte-for-byte, including trailing blank lines.
+datasets/ebird_species/provenance/terms_of_use.txt whitespace=-blank-at-eof
