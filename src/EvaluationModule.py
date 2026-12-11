@@ -14,6 +14,23 @@ from typing import Optional
 # Evaluation module base class for building and training models
 class EvaluationModule(ABC):
 
+    @staticmethod
+    def _sequential_baseline_metrics(targets) -> tuple[float, float]:
+        """Compare adjacent target rows positionally, not by pandas index labels."""
+        values = np.asarray(targets, dtype=np.float64)
+        if values.ndim == 1:
+            values = values.reshape(-1, 1)
+        if values.ndim != 2:
+            raise ValueError("Baseline targets must be a 1D or 2D array.")
+        if len(values) < 2:
+            raise ValueError("At least two test weeks are required for the baseline.")
+
+        errors = values[:-1] - values[1:]
+        return (
+            float(np.sqrt(np.mean(np.square(errors)))),
+            float(np.mean(np.abs(errors))),
+        )
+
     def __init__(self, name: str, species_name: Optional[str]):
         if species_name is None:
             raise ValueError("species_name must be provided for EvaluationModule.")
@@ -40,13 +57,13 @@ class EvaluationModule(ABC):
             if self.training_module.fetch_model() == False:
                 print("Model not found. Please train the model first.")
                 return
+        else:
+            print("Building model...")
+            self.training_module.build_model()
+            print("built model")
 
-        print("Building model...")
-        self.training_module.build_model()
-        print("built model")
-
-        self.training_module.train_save_model(verbose=verbose, early_stopping=early_stopping)
-        print("Trained model")
+            self.training_module.train_save_model(verbose=verbose, early_stopping=early_stopping)
+            print("Trained model")
 
         # Evaluate model performance on validation data
         test_set = self._get_test_set()
@@ -56,6 +73,20 @@ class EvaluationModule(ABC):
             "Test metrics: "
             + ", ".join(f"{name}={value:.4f}" for name, value in metrics.items())
         )
+
+        # Use the preparation's aligned previous-week maps when available.
+        baseline_provider = getattr(self.prep, "persistence_baseline_metrics", None)
+        if callable(baseline_provider):
+            baseline = baseline_provider()
+            rmse = baseline["rmse"]
+            mae = baseline["mae"]
+        else:
+            rmse, mae = self._sequential_baseline_metrics(test_set[1])
+
+        print("Metrics of baseline (past week guess).")
+        # Combine into a summary DataFrame
+        metrics = pd.DataFrame({'RMSE': [rmse], 'MAE': [mae]})
+        print(metrics)
 
         if return_df == True:
             predicted_tensors = model.predict(test_set[0])

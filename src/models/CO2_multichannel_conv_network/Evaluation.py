@@ -13,10 +13,10 @@ from .Train import Training
 class Evaluation(EvaluationModule):
     def __init__(
         self,
-        name: str = "CO2_multichannel_deep_network",
+        name: str = "CO2_multichannel_conv_network",
         species_name: str = "Antigone canadensis",
         *,
-        ebird_csv: str | Path = "./src/data/shc.csv",
+        ebird_csv: str | Path = "./src/data/annas/annas_hummingbird.csv",
         co2_netcdf: str | Path = "./src/data/jma_co2_monthly_global_198501-202412_v2026.nc",
         cache_dir: str | Path = ".cache/q1_preprocessing",
         scaler_path: Optional[str | Path] = None,

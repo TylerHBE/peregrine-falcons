@@ -1,4 +1,4 @@
-"""Weekly CO2-conditioned multichannel deep network."""
+"""Weekly temperature-conditioned multichannel convolutional network."""
 
 from .Evaluation import Evaluation
 from .Train import Training

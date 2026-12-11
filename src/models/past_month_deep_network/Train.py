@@ -32,8 +32,8 @@ class Training(TrainingModule):
         # Initialize a sequential model
         self.model = keras.Sequential([
             layers.Input(shape=(len(self.input_columns),)),
-            layers.Dense(128, activation="relu"),
-            layers.Dense(64, activation="relu"),
+            layers.Dense(1028, activation="relu"),
+            layers.Dense(1028, activation="relu"),
             # Output layer: 1 neuron with Sigmoid activation for binary probability (0 to 1)
             layers.Dense(len(self.output_columns), activation="relu")
         ])

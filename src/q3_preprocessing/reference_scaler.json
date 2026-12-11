@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "condition": "c0-raw__calendar-on",
+  "split_method": "random_week_holdout",
+  "seed": 42,
+  "analysis_start_week": "2000-01-03",
+  "parameters": {
+    "year_mean": 2012.929147982063,
+    "year_std": 7.789806072442545,
+    "training_weeks": 1115,
+    "training_first_index": 0,
+    "training_last_index": 1393,
+    "training_first_week": "2000-01-10",
+    "training_last_week": "2026-09-21"
+  },
+  "temporal_resolution": "ISO weekly Monday-Sunday",
+  "calendar_enabled": true,
+  "calendar_columns": [
+    "iso_year_zscore",
+    "week_sin",
+    "week_cos"
+  ],
+  "calendar_phase": "2*pi*target_ISO_week/53",
+  "bird_transformation": "raw observation-record counts",
+  "source_bundle_fingerprint": "65329820c979c4cf1381b865d8c8dac38492082d12d70ee5f7787a81ddc7ada0"
+}

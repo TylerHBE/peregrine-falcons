@@ -4,11 +4,12 @@
 population at a given time for a given species based on CO₂ levels.
 The operational target is **reported observation records**, not a population census.
 
-eBird records are aggregated by ISO week. JMA CO₂ is still monthly; each ISO week is
-associated with the monthly value for the month containing its Thursday. No weekly
-CO₂ values are inferred. The selected preprocessing recipe is
-**`c0-raw__c1-minmax__iso-week-calendar-on`**. Historical monthly study scores below
-do not validate this weekly aggregation or the new Keras model.
+eBird records are aggregated by complete ISO weeks. JMA CO₂ is still monthly; the
+weekly map is a day-weighted mean of the regridded monthly maps overlapping that
+Monday–Sunday week. This is an aggregation of monthly values, not a weekly JMA
+observation. The selected preprocessing recipe is
+**`c0-raw__c1-minmax__calendar-on`**. The weekly GPU study selected this recipe by
+chronological validation. Its test run also used a chronological split, described below.
 
 ## Quick start
 
@@ -57,7 +58,7 @@ geographic = train_inputs["geographic"]      # [N,90,180,5] for Keras
 calendar = train_inputs["calendar"]          # [N,3], supplied separately
 X_test, y_test = prep.test_set()
 
-# Use an independent scaler for each chronological validation fold.
+# Use an independent scaler for each validation fold.
 fold = prep.split["folds"][0]
 fold_scaler = prep.fit_scaler(fold["train"])
 X_val, y_val = prep.as_numpy(fold["validation"], scaler=fold_scaler)
@@ -70,12 +71,11 @@ explicitly NumPy rather than the DataFrames used by the repository's weekly mode
 `to_model_inputs(X, layout="NCHW")` adapts canonical NHWC arrays for PyTorch;
 `layout="NHWC"` retains the conventional Keras image layout.
 
-**Model integration:** `src/models/CO2_multichannel_deep_network` accepts the
+**Model integration:** `src/models/CO2_multichannel_conv_network` accepts the
 geographic and calendar arrays separately, embeds the three calendar values into
 eight ReLU features, broadcasts them over the grid, and concatenates them with the
-five geographic channels. Targets retain Tyler's x-major flattening. Its training
-uses the final expanding validation fold, leaving the final test period untouched.
-Historical monthly scores below do not apply to this weekly model.
+five geographic channels. Targets retain Tyler's x-major flattening. The random
+test indices remain untouched during fitting and validation.
 
 Canonical geographic inputs are float32 **`[N,90,180,5]`**, on a fixed global 2° grid.
 Rows run south to north; columns run west to east.
@@ -83,14 +83,14 @@ Rows run south to north; columns run west to east.
 | Channel | Meaning | Transformation |
 |---|---|---|
 | 0 | Previous week's observation-record count | Raw; no log1p |
-| 1 | Current week's JMA surface CO₂, ppm | Monthly value, training-fitted min–max |
+| 1 | Current week's JMA surface CO₂, ppm | Day-weighted monthly maps, training-fitted min–max |
 | 2 | Unused temperature | Exactly zero |
 | 3 | x position, west→east | Fixed [-1,1] |
 | 4 | y position, south→north | Fixed [-1,1] |
 
 The separate float32 calendar array `[N,3]` is ISO year standardized with the
-training-week mean/population standard deviation, `sin(2π(week−1)/53)`, and
-`cos(2π(week−1)/53)`. Year is not clipped; the seasonal pair is not fitted or scaled.
+training-week mean/population standard deviation, `sin(2π(week)/53)`, and
+`cos(2π(week)/53)`. Year is not clipped; the seasonal pair is not fitted or scaled.
 CO₂ min–max parameters pool training weeks/cells. Future values can lie outside
 [0,1]; they are not clipped. Zero-range CO₂ and constant-year fits use denominator 1.
 
@@ -101,50 +101,57 @@ map; `display_df` renders it without requiring a neural framework.
 
 ## Time alignment and fitted parameters
 
-Use the longest continuous overlap of bird reporting weeks and available monthly CO₂
-values; drop the first week when constructing lagged bird inputs. A week with no reported
+Use only complete bird weeks beginning on or after **2000-01-03** and overlapping
+available monthly CO₂ values. The readers audit but exclude pre-cutoff eBird records,
+and exclude JMA months before January 2000. No pre-2000 weeks enter prepared arrays. Keep the
+longest continuous overlap and drop its first week when constructing lagged bird inputs.
+A week with no reported
 records is missing, not an all-zero map. Within a reported week, unreported cells
 have zero counts. Dates/source hashes, coverage exclusions and audits are retained.
 
-The default split is chronological: earliest floor(80% × samples) for development,
-latest 20% for testing. Three expanding folds lie entirely within development.
-The default scaler fits only development weeks. `fit_scaler(train_indices)` creates
-an independent training-only fold scaler and does not change the default scaler.
+The default split randomly assigns 80% of paired weeks to development and 20% to
+test with `random_state=42`. The selected indices are sorted by date for reporting.
+Three expanding validation folds are formed chronologically within the randomly
+selected development weeks. The default scaler fits development weeks only;
+`fit_scaler(train_indices)` creates an independent training-only fold scaler.
 
-The historical monthly study used **479 target months, February 1985–December 2024**;
-development **February 1985–December 2016 (383)**; test **January 2017–December 2024 (96)**.
-These counts do not describe the weekly dataset.
+This random test estimates performance on randomly withheld weeks from the same
+observed period. It does **not** measure forecasting into future years. Weekly maps
+are autocorrelated, seasonal patterns repeat, and adjacent weeks may land in both
+development and test, so this split can give an optimistic estimate of future
+forecast performance. The user's group selected random 80/20 for this project, and
+the module implements that choice while retaining the limitation in the split metadata.
 
-The saved [reference scaler](../src/models/q1_preprocessing/reference_scaler.json) is
-for the legacy monthly experiment and is not compatible with the weekly scaler format.
-Its full-development parameters were: CO₂ minimum **327.2122497558594 ppm**,
-maximum **437.50140380859375 ppm**; year mean **2000.5404699738904**, population
-standard deviation **9.211061960616155**. It cannot be used with the weekly model;
-fit a weekly scaler on the appropriate training period.
+The uploaded weekly GPU experiment used the earlier full-period dataset
+(1985–2024) and chronological split: 1,664 development weeks and 417 later test
+weeks (January 2017–December 2024). Its validation-selected condition was
+`c0-raw__c1-minmax__calendar-on`; validation MSE was 0.552784 versus persistence
+0.597777. On that chronological test, the model's MSE was 11.4341 versus
+persistence 12.4795, while persistence had lower MAE and spatial-distribution
+error. Seven alternative conditions had low-mass test outputs; the selected model
+passed its health check. These results are exploratory, and the test window
+overlaps years inspected in earlier monthly Q1 work. **They do not validate the
+2000-onward data range or the random 80/20 split.** The selected preprocessing
+recipe is retained pending a GPU study on the revised sample; no new-protocol CNN
+score is claimed.
 
-## Legacy monthly evidence and limits
+The saved [reference scaler](../src/models/q1_preprocessing/reference_scaler.json)
+documents selected-recipe parameters for the random seed-42 development subset
+from the bundled weekly study after applying the 2000 cutoff. Use `fit_scaler` for
+a fold or any different split; do not reuse these values for other species or data.
 
-The following results are from the earlier monthly study only; they are not
-validation results for the current weekly preprocessing or model.
+## Interpretation and limits
 
-| Model / condition | Validation MSE | Follow-up test MSE |
-|---|---:|---:|
-| Selected Tyler CNN, raw birds / minmax CO₂ / calendar on | **7.476056** | **206.740238** |
-| Correction CNN's validation winner | 9.154258 | 268.273824 |
-| Persistence | 12.051105 | 428.592155 |
-
-MSE uses original record-count² units. Recipes were selected by pooled chronological
-validation MSE, not test rank. The initial final evaluation (MSE 270.173852) is preserved
-separately. The broader follow-up used the same model initialization and a different
-declared refit batch order; its 206.740238 score is exploratory because earlier test
-outcomes were already inspected. Single-seed results do not establish stability.
+All weekly scores are single-seed exploratory results. Recipes were selected by
+pooled validation MSE, not test rank. Test results do not establish stability.
 
 This selection was tested on **Sandhill Crane only**; five-species transfer is
-outstanding. Current-week CO₂ (using a monthly source value) makes predictions
+outstanding. Current-week CO₂ (aggregated from monthly source values) makes predictions
 conditional, not advance forecasts.
 Year may capture reporting effort. These results do not establish a causal CO₂ effect
 or isolate CO₂'s incremental contribution beyond birds/calendar.
 
-Verification uses synthetic tests and an exact comparison to the studied raw arrays,
-scaler parameters and transformed model inputs. No CNN is executed locally.
+Verification uses synthetic tests for record counts, geographic orientation, weekly
+time alignment, random split reproducibility, training-only scalers and adapters. No
+CNN is executed locally.
 Run `python -m unittest discover -s tests -p 'test_q1_preprocessing.py' -v`.

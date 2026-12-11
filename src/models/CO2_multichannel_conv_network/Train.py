@@ -82,7 +82,7 @@ class Training(TrainingModule):
         self.model = keras.Model(
             inputs={"geographic": geographic, "calendar": calendar},
             outputs=output,
-            name="co2_multichannel_deep_network",
+            name="co2_multichannel_conv_network",
         )
         return self.model
 

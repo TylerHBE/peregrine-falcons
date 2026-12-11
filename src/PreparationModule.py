@@ -16,7 +16,7 @@ class PreparationModule(ABC):
         print(f"Initializing PreparationModule with name: {name}")
         self.name = name + "_" + species_name
         self.species_name = species_name
-        self.ebird = "shc"
+        self.ebird = "annas/annas_hummingbird"
         self.X_train = None
         self.X_test = None
         self.y_train = None
