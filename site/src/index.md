@@ -3,15 +3,33 @@ title: Predictive Analysis of Bird Migratory Patterns
 toc: false
 ---
 
-<!-- The original report body and SVG placeholders are preserved below.
-     Framework generates <html>, <head>, and <main> for this page.
-     Real Plot/D3 visualizations can be inserted where .viz placeholders appear. -->
 ```js
-import {seasonalLatitudePlot} from "./components/seasonal-latitude.js";
+import {geographicExplorer} from "./components/geographic-explorer-article.js";
+import * as topojson from "npm:topojson-client";
 
-const seasonalLatitudeData = await FileAttachment(
-  "./data/seasonal_latitude_summary.csv"
-).csv({typed: true});
+const geographicGrid = await FileAttachment("./data/grid_counts.csv").csv({typed: true});
+const geographicSamples = await FileAttachment("./data/observation_sample.csv").csv({typed: true});
+
+const geographicAtlas = await fetch(
+  import.meta.resolve("npm:world-atlas@2/countries-110m.json")
+).then(response => {
+  if (!response.ok) throw new Error("Could not load geographic land outlines");
+  return response.json();
+});
+
+const geographicResources = {
+  grid: geographicGrid,
+  samples: geographicSamples,
+  land: topojson.feature(geographicAtlas, geographicAtlas.objects.land),
+  borders: topojson.mesh(
+    geographicAtlas,
+    geographicAtlas.objects.countries,
+    (a, b) => a !== b
+  ),
+  birdHref: FileAttachment("./assets/bird.svg").href,
+  playHref: FileAttachment("./assets/play-button.svg").href,
+  pauseHref: FileAttachment("./assets/pause-button.svg").href
+};
 
 const q1PreprocessedInputs = await FileAttachment(
   "./data/q1_preprocessed_inputs.png"
@@ -75,7 +93,7 @@ const q3PreprocessedInputs = await FileAttachment(
   <div class="wrap">
     <div class="section-head">
       <div class="section-index">02 / Exploration</div>
-      <div><h2>Explore the Datasets.</h2></div>
+      <div><h2>Our Datasets.</h2></div>
     </div>
     <div class="dataset-list">
       <details class="dataset" name="dataset-explorer">
@@ -124,32 +142,23 @@ const q3PreprocessedInputs = await FileAttachment(
   <div class="wrap">
     <div class="section-head">
       <div class="section-index">03 / Exploratory analysis</div>
-      <div><h2>What the data reveals before modeling.</h2><p class="section-intro">This is the evidence that shaped the questions, feature engineering, and evaluation design. Keep only EDA that changed the team’s understanding or plan.</p></div>
+      <div><h2>What the data reveals before modeling.</h2><p class="section-intro">Now to understand our main dataset and what the "observations" represent.</p></div>
     </div>
-    <div class="purpose-grid">
-      <div class="section-index">EDA record</div>
-      <div class="purpose-copy">
-        <h3 class="subhead">From observations to a predictable target</h3>
-        <p>The existing seasonal-latitude summary shows that reported Sandhill Crane locations tend to be farther north in summer than winter. The next EDA steps should establish how observations are distributed across geographic cells, whether the pattern holds across years, and how bin size alters the apparent signal. These checks are descriptive; they are not evidence of individual migration routes or population abundance.</p>
-      </div>
+    <h3 class="subhead">Understanding the Data Behind Our Predictions</h3>
+    <!-- The geographic explainer is intentionally a separate, reusable component.
+         Its data and JS logic live outside this report's long HTML body. -->
+    <div class="eda-interactive-explainer">
+      ${geographicExplorer({...geographicResources, Inputs, html, invalidation})}
     </div>
-    <div class="eda-figures">
-      <figure class="viz" style="margin:0" aria-labelledby="seasonal-latitude-heading">
-        <div class="viz-label" id="seasonal-latitude-heading">Figure 1 · Seasonal latitude of Sandhill Crane observations</div>
-        ${resize((width) => seasonalLatitudePlot(seasonalLatitudeData, {width}))}
-        <figcaption class="viz-caption" style="font-size:13px;line-height:1.65">The dark line shows the median of each month's ten yearly median latitudes (2015–2024). The pale band represents the middle 50% of those yearly medians (Q1–Q3), <strong>not a confidence interval</strong>. The analysis uses all valid reported locations, not individually tracked migration paths.</figcaption>
-      </figure>
-      <figure class="viz" style="margin:0" aria-labelledby="geographic-distribution-heading">
-        <div class="viz-label" id="geographic-distribution-heading">Figure 2 · Geographic distribution of observations</div>
-        <svg viewBox="0 0 760 230" role="img" aria-label="Placeholder map for geographic distribution of bird observations"><rect x="0" y="0" width="760" height="230" fill="#edf2eb"/><g stroke="#d9e2d7" stroke-width="1"><path d="M0 57H760M0 115H760M0 173H760M190 0V230M380 0V230M570 0V230"/></g><path d="M90 64 L150 43 225 54 280 36 340 55 385 89 365 123 315 132 275 168 220 155 170 176 130 137 93 124Z" fill="#d6e2d3" stroke="#aabca8" stroke-width="2"/><g fill="#55775d" opacity=".85"><circle cx="164" cy="95" r="5"/><circle cx="205" cy="113" r="4"/><circle cx="252" cy="85" r="6"/><circle cx="286" cy="126" r="4"/><circle cx="322" cy="100" r="5"/><circle cx="236" cy="145" r="3"/></g><text x="405" y="110" fill="#78877a" font-size="13">Replace with an interactive map or spatial plot</text></svg>
-        <figcaption class="viz-caption">Use the same target definition and spatial extent as the models. Add month/year controls only if they reveal a useful seasonal or geographic pattern, and explain how reporting concentration limits interpretation.</figcaption>
-      </figure>
-    </div>
-    <div class="planning-grid">
-      <article class="plan-card"><span class="plan-kicker">Planned figure 3</span><h3>Spatial-resolution comparison</h3><p>Compare 2°, 5°, and 10° cells (or the final resolutions). This makes the aggregation choice visible before it becomes a modeling feature.</p><p class="placeholder">[Show the same time window at each tested resolution and identify the resolution used for each question.]</p></article>
-      <article class="plan-card"><span class="plan-kicker">EDA table</span><h3>Coverage and data quality</h3><p>Summarize records by year, month, region, and missingness; add environmental-source coverage only after its join is complete.</p><p class="placeholder">[Add counts before/after filtering, unmatched join rows, missingness, and the action taken for each issue.]</p></article>
-      <article class="plan-card"><span class="plan-kicker">Modeling bridge</span><h3>What the models must predict</h3><p>Use the figures above to specify the geographic target, time unit, and resolution before modeling begins.</p><p class="placeholder">[State which EDA finding determines the selected target representation and which remaining uncertainties become limitations.]</p></article>
-    </div>
+    <p class="small-note" style="margin-top:18px;line-height:1.65">
+      <strong>How this relates to our models:</strong> This exploratory explanation
+      summarizes Sandhill Crane observation records by calendar month in fixed 5° cells.
+      The team's modeling preparation instead uses weekly observations on a global 2° grid.
+      The interactive 5° map illustrates geographic aggregation, not the exact model input.
+    </p>
+    <p class="small-note" style="margin-top:18px;line-height:1.65">
+    <strong>Why use a sample?</strong> To keep individual observations readable, we display up to 120 sampled records per year and month. The first three explanatory views use this sample, while the complete-data option displays geographic counts calculated from all qualifying records.
+    </p>
   </div>
 </section>
 <section id="preprocessing">

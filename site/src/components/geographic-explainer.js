@@ -403,7 +403,7 @@ export function geographicExplainerPlot(
       domain: [0, colorCap],
       range: ["#c9dfc6", "#17593d"],
       legend: stage === "Distribution",
-      label: `${countScope === "complete" ? "Complete-data" : "Sample-derived"} records per cell (color capped)`
+      label: `${countScope === "complete" ? "Complete-data" : "Sample-derived"} records per cell `
     },
 
     style: {

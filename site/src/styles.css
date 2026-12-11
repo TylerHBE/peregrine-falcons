@@ -353,3 +353,32 @@
 .geographic-narrative-stage .geographic-example-details:not([hidden]) {
   margin-top: 12px;
 }
+
+
+/* Integration of the shared geographic explainer inside the team report.
+   This is necessary because the report's generic .report-body section rule
+   gives every nested <section> an 86px gutter and a border. */
+   .pf-report #eda .eda-interactive-explainer section {
+    padding: 0;
+    border: 0;
+  }
+  
+  /* Match the report's .wrap width. The standalone development page can
+     retain its independently sized article layout. */
+  .pf-report #eda .eda-interactive-explainer .geographic-article,
+  .pf-report #eda .eda-interactive-explainer .geographic-explorer {
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  .pf-report #eda .eda-interactive-explainer .geographic-explorer {
+    margin-top: 32px;
+    margin-bottom: 32px;
+  }
+  
+  /* Avoid long legend text or input groups spilling beyond the report column. */
+  .pf-report #eda .eda-interactive-explainer .geographic-map-panel,
+  .pf-report #eda .eda-interactive-explainer .geographic-narrative {
+    min-width: 0;
+  }
+  
