@@ -1,0 +1,6 @@
+# NumPy-only preprocessing; neural frameworks are intentionally excluded.
+numpy==1.26.4
+pandas==2.3.1
+scipy==1.17.0
+netCDF4==1.7.5.1.post1
+matplotlib==3.8.4
