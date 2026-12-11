@@ -419,19 +419,6 @@ const q3PreprocessedInputs = await FileAttachment(
     </div>
   </div>
 </section>
-<section id="appendix">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="section-index">12 / Appendix</div>
-      <div><h2>OPTIONAL APPENDIX</h2><p class="section-intro">Keep supporting material accessible without interrupting the main report. The final reader should never need raw notebook output to understand the analysis.</p></div>
-    </div>
-    <div class="planning-grid">
-      <article class="plan-card"><span class="plan-kicker">Appendix A</span><h3>Data dictionary and sources</h3><p class="placeholder">[Link or add definitions, units, valid ranges, transformations, the exact source URLs, and the final dataset schema.]</p></article>
-      <article class="plan-card"><span class="plan-kicker">Appendix B</span><h3>Dropped approaches</h3><p class="placeholder">[Document additional attempted models or feature sets that would make the main report too long, including why each was not retained.]</p></article>
-      <article class="plan-card"><span class="plan-kicker">Delivery checklist</span><h3>Website and code package</h3><p class="placeholder">[Before submission: verify every figure/table number and link; replace illustrative graphics with actual results; open the exported site; provide the live URL and a ZIP; include runnable analysis code, data where required, and a README with run order and libraries.]</p></article>
-    </div>
-  </div>
-</section>
 </div>
 <footer>
   <div class="wrap footer-inner"><span>PEREGRINE FALCONS · DATA SCIENCE PROJECT</span><span>Predictive analysis of bird migratory patterns</span></div>
