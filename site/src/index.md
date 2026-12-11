@@ -167,9 +167,30 @@ const q3PreprocessedInputs = await FileAttachment(
         <p>The data range begins in 2000. We randomly assign 80% of eligible weeks to training and 20% to a final test set using seed 42. Scaling parameters are fitted using training data only. The final test set is held out from fitting and preprocessing-condition selection.</p>
       </div>
     </div>
-    <div class="planning-grid">
-      <article class="plan-card"><span class="plan-kicker">Suggested figure</span><h3>From source data to model inputs</h3><p>[Diagram eBird checks and weekly counting, monthly environmental maps, spatial alignment, training-only scaling, and the random 80/20 split.]</p></article>
-      <article class="plan-card"><span class="plan-kicker">Suggested figure</span><h3>Inputs across the three questions</h3><p>[A compact channel diagram showing which bird, CO₂, temperature, coordinate, and calendar inputs each question uses.]</p></article>
+    <div class="preprocess-figures">
+      <figure class="viz preprocess-figure" aria-labelledby="preprocess-workflow-heading">
+        <div class="viz-label" id="preprocess-workflow-heading">Figure · From source records to weekly model inputs</div>
+        <div class="source-flow" aria-label="Three data sources and their weekly preparation steps">
+          <div class="flow-lane"><strong>eBird records</strong><span>Check dates, coordinates and duplicate IDs</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Count records by Monday–Sunday week and 2° cell</span></div>
+          <div class="flow-lane"><strong>JMA monthly CO₂</strong><span>Align to the global 2° grid by area overlap</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Weight monthly maps by days in each week</span></div>
+          <div class="flow-lane"><strong>ERA5 monthly temperature</strong><span>Convert K to °C and align by area overlap</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Weight monthly maps by days in each week</span></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true">↓</div>
+        <div class="flow-stage"><strong>Match by week and grid cell</strong><span>Use previous-week bird counts with current-week environmental maps; the current-week bird map is the target.</span></div>
+        <div class="flow-connector" aria-hidden="true">↓</div>
+        <div class="flow-split"><div><strong>80% training weeks</strong><span>Fit CO₂, temperature and ISO-year scalers here.</span></div><div><strong>20% final test weeks</strong><span>Apply the training-fitted parameters; keep targets in raw counts.</span></div></div>
+        <div class="flow-stage flow-output"><strong>Question-specific model inputs</strong><span>Previous birds · selected environment · x/y grid position · target-week calendar</span></div>
+        <figcaption class="viz-caption">Eligible weeks start in 2000; assignment uses the same seeded random 80/20 split (seed 42). The diagram shows preparation order, not model performance.</figcaption>
+      </figure>
+      <figure class="viz preprocess-figure" aria-labelledby="preprocess-channels-heading">
+        <div class="viz-label" id="preprocess-channels-heading">Figure · Inputs across the three questions</div>
+        <div class="table-wrap preprocess-matrix-wrap"><table class="preprocess-matrix"><thead><tr><th scope="col">Question</th><th scope="col">c0 · Previous birds</th><th scope="col">c1 · CO₂</th><th scope="col">c2 · Temperature</th><th scope="col">c3/c4 · x, y</th><th scope="col">Calendar (separate)</th></tr></thead><tbody>
+          <tr><th scope="row">Q1 · CO₂</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill environment">Min–max</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+          <tr><th scope="row">Q2 · Temperature</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill environment">Standardized</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+          <tr><th scope="row">Q3 · Previous birds</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+        </tbody></table></div>
+        <figcaption class="viz-caption">Each map has the same five-channel layout; unused environmental channels contain zeros. Calendar is a separate input: training-standardized ISO year plus fixed sine and cosine encodings of target ISO week. All questions predict the current-week bird-count map.</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -258,7 +279,7 @@ const q3PreprocessedInputs = await FileAttachment(
         <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map without scaling, the current week’s JMA CO₂ map scaled to the training range, and calendar inputs for the target week. Figure 3 shows one illustrative input week and the training-distribution transformations; the figure describes preprocessing and does not report validation or test performance.</p>
           <figure class="viz" style="margin:18px 0 0" aria-labelledby="q1-preprocessed-inputs-heading">
             <div class="viz-label" id="q1-preprocessed-inputs-heading">Figure 3 · Q1 selected model inputs and preprocessing</div>
-            <img src="${q1PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week JMA CO₂ shown as global maps, with CO₂ before and after min-max scaling, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">
+            ${html`<img src="${q1PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week JMA CO₂ shown as global maps, with CO₂ before and after min-max scaling, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
             <figcaption class="viz-caption">Maps show one illustrative target week from the post-2000 training set. Histograms summarize training weeks. The bird map remains in raw record counts; CO₂ min–max parameters and ISO-year standardization are fitted on training weeks only. Calendar sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
           </figure>
         </div>
@@ -275,7 +296,7 @@ const q3PreprocessedInputs = await FileAttachment(
         <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map without scaling, the current week’s ERA5 temperature map in °C after training-fitted standardization, and calendar inputs for the target week. The figure shows one illustrative input week and the training-distribution transformations; it describes preprocessing and does not report validation or test performance.</p>
           <figure class="viz" style="margin:18px 0 0" aria-labelledby="q2-preprocessed-inputs-heading">
             <div class="viz-label" id="q2-preprocessed-inputs-heading">Q2 · Selected model inputs and preprocessing</div>
-            <img src="${q2PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week ERA5 temperature shown as global maps, with temperature before and after standardization, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">
+            ${html`<img src="${q2PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week ERA5 temperature shown as global maps, with temperature before and after standardization, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
             <figcaption class="viz-caption">Maps show one illustrative target week from the post-2000 training set. Histograms summarize training weeks. The bird map remains in raw record counts; the temperature mean and standard deviation and ISO-year standardization are fitted on training weeks only. Calendar sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
           </figure>
         </div>
@@ -292,7 +313,7 @@ const q3PreprocessedInputs = await FileAttachment(
         <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map unchanged and the target week’s calendar inputs. No environmental maps are included. The figure compares an illustrative raw bird map with the identical map supplied to the model, alongside training-distribution summaries; it describes preprocessing and does not report validation or test performance.</p>
           <figure class="viz" style="margin:18px 0 0" aria-labelledby="q3-preprocessed-inputs-heading">
             <div class="viz-label" id="q3-preprocessed-inputs-heading">Q3 · Selected model inputs and preprocessing</div>
-            <img src="${q3PreprocessedInputs}" alt="Paired global maps show the previous-week raw eBird observations and the unchanged bird map passed to the model, with a raw-count training histogram and target-week calendar-input distributions." style="display:block;width:100%;height:auto">
+            ${html`<img src="${q3PreprocessedInputs}" alt="Paired global maps show the previous-week raw eBird observations and the unchanged bird map passed to the model, with a raw-count training histogram and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
             <figcaption class="viz-caption">The paired maps show the same illustrative previous-week input from the post-2000 training set on a shared color scale. Histograms summarize training weeks. Bird inputs remain in raw reported-record counts; only ISO year is standardized using training weeks. Week sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
           </figure>
         </div>

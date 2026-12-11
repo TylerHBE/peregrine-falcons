@@ -1,4 +1,5 @@
 *.csv
+!/site/src/data/seasonal_latitude_summary.csv
 *.pyc
 *.v2
 smp.txt

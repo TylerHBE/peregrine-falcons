@@ -78,6 +78,32 @@
      .viz-label{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:#657568;margin-bottom:14px}
      .viz svg{width:100%;height:auto;display:block}
      .viz-caption{font-size:11px;color:var(--muted);margin-top:10px}
+     .preprocess-figures{display:grid;gap:22px;margin-top:36px}
+     .preprocess-figure{margin:0;min-height:0}
+     .preprocess-figure .viz-caption{font-size:12px;line-height:1.55;margin-top:18px}
+     .source-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+     .flow-lane,.flow-stage,.flow-split>div{background:#fff;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+     .flow-lane{border-top:3px solid var(--green)}
+     .flow-lane strong,.flow-stage strong,.flow-split strong{font-size:13px;color:var(--ink)}
+     .flow-lane span,.flow-stage span,.flow-split span{font-size:12px;line-height:1.45;color:var(--muted)}
+     .flow-lane .flow-arrow{color:var(--green);font-size:17px;line-height:1;text-align:center}
+     .flow-connector{color:var(--green);font-size:20px;line-height:1;text-align:center;padding:8px 0}
+     .flow-stage{text-align:center;align-items:center;background:#e5eee6;border-color:#bbcebd}
+     .flow-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+     .flow-split>div:first-child{border-left:4px solid #385b49}
+     .flow-split>div:last-child{border-left:4px solid #b28c52}
+     .flow-output{margin-top:12px;background:#fff}
+     .preprocess-matrix-wrap{margin-top:0}
+     .preprocess-matrix{min-width:720px}
+     .preprocess-matrix th,.preprocess-matrix td{padding:14px 12px;text-align:center;vertical-align:middle}
+     .preprocess-matrix th:first-child{text-align:left;white-space:nowrap}
+     .preprocess-matrix tbody th{background:#fff;color:var(--ink)}
+     .input-pill{display:inline-block;border-radius:4px;padding:5px 8px;font-weight:650;font-size:11px;line-height:1.3;white-space:nowrap}
+     .input-pill.bird{background:#dceade;color:#254b31}
+     .input-pill.environment{background:#dceaf0;color:#244e63}
+     .input-pill.position{background:#eae5f2;color:#5a4471}
+     .input-pill.calendar{background:#f4e8d4;color:#775326}
+     .input-pill.unused{background:#e8ece7;color:#68736b}
      .dataset-expanded{padding:12px 0 58px 90px;display:grid;gap:42px}
      .expanded-block{max-width:900px}
      .expanded-block h4{font-family:var(--serif);font-size:24px;font-weight:400;margin:0 0 10px}
@@ -122,6 +148,9 @@
        .section-head,.purpose-grid,.conclusion-grid{grid-template-columns:1fr;gap:12px;margin-bottom:30px}
        .eda-figures{margin:30px 0 0}
        .planning-grid{grid-template-columns:1fr;margin-top:28px}
+       .source-flow,.flow-split{grid-template-columns:1fr}
+       .flow-lane{gap:5px}
+       .preprocess-figure{padding:17px}
        details.dataset summary{grid-template-columns:42px 1fr 28px;gap:12px}
        .dataset-brief{grid-column:2/3;grid-row:2}
        .toggle{grid-column:3;grid-row:1}
