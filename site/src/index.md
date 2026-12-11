@@ -362,7 +362,16 @@ const q3PreprocessedInputs = await FileAttachment(
       </table>
       <p class="small-note">Table 5. Project-level decisions and retrospective evaluation.</p>
     </div>
-    <p class="placeholder" style="margin-top:22px;color:var(--muted);font-size:13px">[Add any important decisions not captured above. Be explicit about suggestions made by AI tools, how they were verified, and which decisions remained the team's responsibility.]</p>
+    <div class="purpose-grid" style="margin-top:34px">
+      <div class="section-index">Visualization</div>
+      <div class="purpose-copy">
+        <h3 class="subhead">Visualization design and reflection</h3>
+        <p>We designed an interactive geographic visualization to help readers understand the data behind our predictive models, rather than simply presenting model results. The explanatory narrative moves from individual Sandhill Crane observation records, to geographic binning, to aggregated distributions. Readers can explore records by year, month, and geographic extent while seeing how the same observations are assigned to fixed 5° geographic cells. This makes clear that eBird reports are sightings, not direct estimates of bird population.</p>
+        <p>We prepared the data in Google Colab, validating and aggregating observations into fixed cells and producing reproducible samples for display. We then developed the visualization with Observable Framework, Observable Plot, D3.js, JavaScript, and CSS on a separate development page before integrating it into the Exploratory Analysis section. We iteratively refined based on peer and AI feedback the visual encodings, sampling, color scales, and accessible interaction so the map would be intuitive without implying more certainty than the data supports.</p>
+        <p>Optional observation and cell highlighting lets readers trace how individual records contribute to a geographic aggregate. The final visualization therefore provides a clearer account of the dataset, its transformations, and the observational limitations</p>
+      </div>
+    </div>
+
   </div>
 </section>
 <section id="discussion">
