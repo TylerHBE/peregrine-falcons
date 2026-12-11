@@ -6,6 +6,13 @@ This repository contains code for both the models and the report website for our
 
 To run the models, run "inv -l" in your command prompt in the base directory of the repository. This command will show you how to interact with the models
 
+## Previous-month baseline
+
+Run `inv eval --model=PreviousMonthBaseline --species="Calypte anna"` to score a
+deterministic baseline alongside the weekly models. For each target week, it copies
+the latest available weekly heatmap whose Thursday falls in the preceding calendar
+month, using the `PastMonthEvaluation` test split. It does not train or save a model.
+
 ## Q1 weekly CO₂ preprocessing
 
 [Selected Q1 preprocessing](src/models/q1_preprocessing/README.md) provides global 2°

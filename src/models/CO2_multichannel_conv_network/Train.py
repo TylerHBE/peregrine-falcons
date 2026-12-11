@@ -38,7 +38,7 @@ class Training(TrainingModule):
         )
 
     def build_model(self) -> keras.Model:
-        """Build a spatial CNN conditioned on weekly calendar features."""
+        """Build a CNN that learns corrections to the previous-week map."""
         geographic = layers.Input(
             shape=(HEIGHT, WIDTH, 5), name="geographic"
         )
@@ -57,25 +57,42 @@ class Training(TrainingModule):
         x = layers.Concatenate(name="geographic_and_calendar")(
             [geographic, calendar_map]
         )
-        x = layers.Conv2D(16, 3, padding="same", activation="relu", name="encoder")(
+        x = layers.Conv2D(64, 3, padding="same", activation="relu", name="encoder")(
             x
         )
         skip = x
         x = layers.MaxPooling2D(pool_size=2, padding="same", name="downsample")(x)
         x = layers.Conv2D(
-            32, 3, padding="same", activation="relu", name="bottleneck_1"
+            128, 3, padding="same", activation="relu", name="bottleneck_1"
         )(x)
         x = layers.Conv2D(
-            32, 3, padding="same", activation="relu", name="bottleneck_2"
+            128, 3, padding="same", activation="relu", name="bottleneck_2"
         )(x)
         x = layers.UpSampling2D(size=2, name="upsample")(x)
         x = layers.Concatenate(name="skip_connection")([x, skip])
         x = layers.Conv2D(
-            16, 3, padding="same", activation="relu", name="decoder"
+            64, 3, padding="same", activation="relu", name="decoder"
         )(x)
-        x = layers.Conv2D(
-            1, 1, activation="relu", name="nonnegative_heatmap"
+        residual = layers.Conv2D(
+            1,
+            1,
+            kernel_initializer="zeros",
+            bias_initializer="zeros",
+            name="heatmap_residual",
         )(x)
+
+        baseline_kernel = np.zeros((1, 1, 5, 1), dtype=np.float32)
+        baseline_kernel[0, 0, 0, 0] = 1.0
+        baseline = layers.Conv2D(
+            1,
+            1,
+            use_bias=False,
+            trainable=False,
+            kernel_initializer=keras.initializers.Constant(baseline_kernel),
+            name="previous_week_baseline",
+        )(geographic)
+        x = layers.Add(name="baseline_plus_residual")([baseline, residual])
+        x = layers.Activation("relu", name="nonnegative_heatmap")(x)
         x = layers.Permute((2, 1, 3), name="x_major_position_order")(x)
         output = layers.Flatten(name="flatten_heatmap")(x)
 
@@ -86,10 +103,21 @@ class Training(TrainingModule):
         )
         return self.model
 
+    def fetch_model(self) -> bool:
+        """Reject checkpoints created before the persistence-residual architecture."""
+        if not super().fetch_model():
+            return False
+        if "baseline_plus_residual" not in {
+            layer.name for layer in self.model.layers
+        }:
+            self.model = None
+            return False
+        return True
+
     def train_model(
         self, verbose: bool = True, early_stopping: bool = False
     ) -> keras.Model:
-        """Fit the model using the last expanding validation fold."""
+        """Fit corrections, retaining persistence if validation does not improve."""
         self.model.compile(
             optimizer="adam",
             loss="mean_squared_error",
@@ -99,10 +127,20 @@ class Training(TrainingModule):
             ],
         )
 
+        baseline_weights = self.model.get_weights()
+        baseline_loss = self.model.evaluate(
+            self.X_validation,
+            self.y_validation,
+            return_dict=True,
+            verbose=0,
+        )["loss"]
+
         callbacks = []
         if early_stopping:
             callbacks.append(
-                keras.callbacks.EarlyStopping(monitor="val_loss", patience=5)
+                keras.callbacks.EarlyStopping(
+                    monitor="val_loss", patience=5, restore_best_weights=True
+                )
             )
         if verbose:
             callbacks.append(
@@ -118,4 +156,18 @@ class Training(TrainingModule):
             verbose=verbose,
             callbacks=callbacks,
         )
+
+        final_validation_loss = self.model.evaluate(
+            self.X_validation,
+            self.y_validation,
+            return_dict=True,
+            verbose=0,
+        )["loss"]
+        if final_validation_loss > baseline_loss:
+            self.model.set_weights(baseline_weights)
+            if verbose:
+                print(
+                    "Validation loss did not beat the previous-week baseline; "
+                    "retaining baseline predictions."
+                )
         return self.model

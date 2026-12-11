@@ -50,8 +50,8 @@ class Training(TrainingModule):
         )
         x = layers.Permute((2, 1, 3), name="x_major_grid")(geographic)
         x = layers.Flatten(name="flatten_grid_features")(x)
-        x = layers.Dense(1028, activation="relu", name="dense_1")(x)
-        x = layers.Dense(1028, activation="relu", name="dense_2")(x)
+        x = layers.Dense(1600, activation="relu", name="dense_1")(x)
+        x = layers.Dense(1600, activation="relu", name="dense_2")(x)
         output = layers.Dense(
             CELLS, activation="relu", name="nonnegative_heatmap"
         )(x)
@@ -77,7 +77,7 @@ class Training(TrainingModule):
         callbacks = []
         if early_stopping:
             callbacks.append(
-                keras.callbacks.EarlyStopping(monitor="val_loss", patience=5)
+                keras.callbacks.EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True)
             )
         if verbose:
             callbacks.append(

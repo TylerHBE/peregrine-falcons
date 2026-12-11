@@ -71,7 +71,7 @@ class Training(TrainingModule):
         # Set up early stopping if enabled
         callbacks = []
         if early_stopping:
-            callbacks.append(keras.callbacks.EarlyStopping(monitor='val_loss', patience=5))
+            callbacks.append(keras.callbacks.EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True))
 
         if verbose:
             # Set up TensorBoard callback for logging training progress

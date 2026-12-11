@@ -106,17 +106,17 @@ class Training(TrainingModule):
             [heatmap, calendar]
         )
         x = layers.Conv2D(
-            16, kernel_size=3, padding="same", activation="relu", name="encoder_conv"
+            32, kernel_size=3, padding="same", activation="relu", name="encoder_conv"
         )(x)
         skip = x
         x = layers.MaxPooling2D(
             pool_size=2, padding="same", name="spatial_downsampling"
         )(x)
         x = layers.Conv2D(
-            32, kernel_size=3, padding="same", activation="relu", name="bottleneck_conv_1"
+            64, kernel_size=3, padding="same", activation="relu", name="bottleneck_conv_1"
         )(x)
         x = layers.Conv2D(
-            32, kernel_size=3, padding="same", activation="relu", name="bottleneck_conv_2"
+            64, kernel_size=3, padding="same", activation="relu", name="bottleneck_conv_2"
         )(x)
         x = layers.UpSampling2D(size=2, name="spatial_upsampling")(x)
 
