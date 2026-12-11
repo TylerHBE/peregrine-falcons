@@ -39,7 +39,7 @@ class CO2Preparation(PreparationModule):
         self.co2_netcdf=Path(co2_netcdf).expanduser().resolve()
         self.cache=Path(cache_dir).expanduser().resolve();self.cache.mkdir(parents=True,exist_ok=True)
         self.scaler_path=Path(scaler_path) if scaler_path is not None else None
-        self.X=self.y=None;self.coordinate=lookup();self.scaler=None
+        self.X=self.y=None;self.coordinate=lookup();self.scaler=None;self.split=None
 
     def prepare(self,rerun=False):
         birds,bird_weeks,bird_meta=bird_maps(self.ebird_csv,self.cache,species_name=self.species_name,rerun=rerun)
@@ -133,6 +133,22 @@ class CO2Preparation(PreparationModule):
 
     def test_set(self):
         self._check();return self.as_numpy(self.split['final_test'])
+
+    def persistence_baseline_metrics(self):
+        """Measure copying the previous week's map in target x-major order."""
+        self._check()
+        indices=np.asarray(self.split['final_test'],dtype=np.int64)
+        previous_maps=np.asarray(self.X[indices,:,:,0])
+        predicted=flatten_maps(previous_maps)
+        actual=np.asarray(self.y[indices])
+        errors=predicted-actual
+        return {
+            'mae':float(np.mean(np.abs(errors))),
+            'rmse':float(np.sqrt(np.mean(np.square(errors)))),
+            'total_count_mae':float(
+                np.mean(np.abs(predicted.sum(axis=1)-actual.sum(axis=1)))
+            ),
+        }
 
     def tensor_to_df(self,tensor,year: str | int='',week: str | int=''):
         """One map -> coordinate-enriched rows; ISO year/week identify the target."""

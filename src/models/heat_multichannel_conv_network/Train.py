@@ -48,21 +48,21 @@ class Training(TrainingModule):
         geographic = layers.Input(
             shape=(HEIGHT, WIDTH, 5), name="geographic"
         )
-        x = layers.Conv2D(16, 3, padding="same", activation="relu", name="encoder")(
+        x = layers.Conv2D(64, 3, padding="same", activation="relu", name="encoder")(
             geographic
         )
         skip = x
         x = layers.MaxPooling2D(pool_size=2, padding="same", name="downsample")(x)
         x = layers.Conv2D(
-            32, 3, padding="same", activation="relu", name="bottleneck_1"
+            128, 3, padding="same", activation="relu", name="bottleneck_1"
         )(x)
         x = layers.Conv2D(
-            32, 3, padding="same", activation="relu", name="bottleneck_2"
+            128, 3, padding="same", activation="relu", name="bottleneck_2"
         )(x)
         x = layers.UpSampling2D(size=2, name="upsample")(x)
         x = layers.Concatenate(name="skip_connection")([x, skip])
         x = layers.Conv2D(
-            16, 3, padding="same", activation="relu", name="decoder"
+            64, 3, padding="same", activation="relu", name="decoder"
         )(x)
         x = layers.Conv2D(
             1, 1, activation="relu", name="nonnegative_heatmap"
@@ -91,7 +91,7 @@ class Training(TrainingModule):
         callbacks = []
         if early_stopping:
             callbacks.append(
-                keras.callbacks.EarlyStopping(monitor="val_loss", patience=5)
+                keras.callbacks.EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True)
             )
         if verbose:
             callbacks.append(

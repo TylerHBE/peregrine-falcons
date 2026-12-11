@@ -3,6 +3,10 @@
    the report already has a complete design system and we preserve it.
    Add Plot/D3 chart-specific styles here as real charts are introduced. */
 
+.image {
+  margin: 5%;
+}
+
 /* Framework supplies a page shell. Remove its content gutters because our
    original report uses its own full-width sections and .wrap containers. */
    #observablehq-main,

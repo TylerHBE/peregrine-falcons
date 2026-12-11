@@ -7,6 +7,7 @@ from src.models.past_month_conv_network.Evaluation import Evaluation as ConvPast
 from src.models.CO2_multichannel_conv_network.Evaluation import Evaluation as CO2ConvEvaluationModule
 from src.models.heat_multichannel_deep_network.Evaluation import Evaluation as HeatDeepEvaluation
 from src.models.heat_multichannel_conv_network.Evaluation import Evaluation as HeatConvEvaluation
+from src.models.previous_month_baseline.Evaluation import Evaluation as PreviousMonthBaselineEvaluation
 
 models: dict = {
     "TimeBasedEvaluation": TimeBasedEvaluation,
@@ -15,6 +16,7 @@ models: dict = {
     "CO2_multichannel_conv_network": CO2ConvEvaluationModule,
     "heat_multichannel_deep_network": HeatDeepEvaluation,
     "heat_multichannel_conv_network": HeatConvEvaluation,
+    "PreviousMonthBaseline": PreviousMonthBaselineEvaluation,
 }
 
 @task
@@ -40,7 +42,8 @@ def eval(c, model, rebuild=True, verbose=True, early_stopping=True, return_df=Tr
         visualize=visualize,
     )
 
-def run_tensorBoard():
+@task
+def run_tensorBoard(c):
     try:
         subprocess.Popen(
             ["tensorboard", "--logdir=./logs"],
