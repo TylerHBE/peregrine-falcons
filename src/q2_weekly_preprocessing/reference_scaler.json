@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "condition": "c0-raw__c2-standard__calendar-on",
+  "temporal_resolution": "ISO weekly Monday-Sunday",
+  "temperature_units": "Celsius",
+  "calendar_enabled": true,
+  "calendar_phase": "2*pi*ISO_week/53",
+  "reference_scope": "Sandhill Crane post-2000 weeks; seed-42 random 80% development subset",
+  "parameters": {
+    "temperature_mean": 5.780925679007687,
+    "temperature_std": 20.82970342568002,
+    "year_mean": 2012.929147982063,
+    "year_std": 7.789806072442545,
+    "training_weeks": 1115,
+    "training_first_week": "2000-01-10",
+    "training_last_week": "2026-09-21"
+  }
+}
