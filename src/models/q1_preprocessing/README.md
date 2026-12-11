@@ -7,8 +7,9 @@ CO₂. The target is **reported eBird observation-record counts**, including val
 
 ## Selected input recipe
 
-The selected condition from weekly GPU validation is
-**`c0-raw__c1-minmax__calendar-on`**:
+The earlier full-history weekly GPU study's validation-selected condition was
+**`c0-raw__c1-minmax__calendar-on`**. It is retained as a starting recipe; it has
+not been re-evaluated on the 2000-onward random-split data:
 
 - Previous-week bird record counts stay raw.
 - Current-week JMA surface CO₂ is min–max scaled using the fitting weeks only.
@@ -54,11 +55,15 @@ NHWC (Keras) and NCHW (PyTorch); calendar values are a separate input.
 
 ## Data and geographic contract
 
-The eBird reader counts each valid species record once, audits duplicate IDs, and
-records invalid dates/coordinates and `X` rows. It excludes partial source-boundary
-weeks, never fills unreported weeks with zero, and uses the longest continuous
-complete reporting run that overlaps JMA coverage. The first week is dropped for
-the one-week lag. The source global grid is aligned to fixed 2° cells by
+The eBird reader counts each valid post-cutoff species record once, audits duplicate
+IDs, and records invalid dates/coordinates and `X` rows. It also audits valid
+pre-cutoff records but excludes them from cached maps. The analysis starts at ISO week
+beginning **2000-01-03**; no pre-2000 bird weeks enter prepared inputs or targets.
+JMA source maps before January 2000 are excluded as well.
+It excludes partial source-boundary weeks, never fills unreported weeks with zero,
+and uses the longest continuous complete reporting run that overlaps JMA coverage.
+The first retained week is dropped for the one-week lag, so the first target week
+follows the first retained input week. The source global grid is aligned to fixed 2° cells by
 spherical-area-weighted footprint overlap with periodic longitude; source files
 are never modified.
 
@@ -75,8 +80,8 @@ not fitted or scaled. Coordinates and targets do not enter scaler fitting.
 
 ## Random train/test decision
 
-The default split randomly assigns 80% of paired weeks to development and 20% to
-test using `random_state=42`. Three expanding validation folds are formed in
+The default split randomly assigns 80% of paired weeks from 2000 onward to
+development and 20% to test using `random_state=42`. Three expanding validation folds are formed in
 chronological order from the randomly selected development weeks; scaler fitting
 uses only each fold's training indices. This follows the group's decision to
 evaluate randomly withheld weeks from the observed period.
@@ -85,9 +90,10 @@ Interpret the random test as **within-period held-out-week generalization**, not
 future forecasting. Adjacent weekly maps and seasonal migration patterns are
 correlated; a random split can put neighboring weeks in both development and test
 and can produce a more optimistic score than testing on later years. The returned
-weekly GPU run used a chronological holdout, so its test metrics are not evidence
-for this random-split protocol. Its validation-selected recipe is preserved as
-the current preprocessing choice; no random-split CNN score is claimed here.
+weekly GPU run used the full 1985–2024 range and a chronological holdout, so its
+metrics are not evidence for this 2000-onward random-split protocol. Its selected
+recipe is retained pending a GPU run on the revised data; no new-protocol CNN score
+is claimed here.
 
 The current selected scaler is recorded in `reference_scaler.json` for the
 documented random seed and full development selection. For a different split or

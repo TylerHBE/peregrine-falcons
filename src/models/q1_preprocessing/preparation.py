@@ -10,6 +10,8 @@ from .io import identity,read_json,write_json
 from .sources import bird_maps,co2_maps,longest_continuous,week_month_weights
 from .scaling import CONDITION,Q1Scaler
 
+ANALYSIS_START_WEEK = pd.Period('2000-01-03',freq='W-SUN')
+
 
 def random_split(n,seed=42):
     """Random 80/20 week holdout; chronological expanding validation within train weeks."""
@@ -44,11 +46,14 @@ class CO2Preparation(PreparationModule):
         co2,co2_months,co2_meta=co2_maps(self.co2_netcdf,self.cache,rerun=rerun)
         month_lookup={str(month):i for i,month in enumerate(co2_months)}
         week_pieces=[week_month_weights(week) for week in bird_weeks]
-        eligible=np.array([all(month in month_lookup for month,_ in pieces) for pieces in week_pieces])
+        eligible=np.array([week.start_time>=ANALYSIS_START_WEEK.start_time
+            and all(month in month_lookup for month,_ in pieces)
+            for week,pieces in zip(bird_weeks,week_pieces)])
         overlap=bird_weeks[eligible];run=longest_continuous(overlap)
         targets,previous=run[1:],run[:-1]
-        spec=dict(format_version=3,question='Q1',species=self.species_name,
+        spec=dict(format_version=4,question='Q1',species=self.species_name,
             source_keys=dict(ebird=bird_meta['key'],co2=co2_meta['key']),
+            analysis_start_week=str(ANALYSIS_START_WEEK),split_method='random_week_holdout',split_seed=42,
             weeks=run.astype(str).tolist(),co2_week_mapping='day-weighted monthly means',
             contract='weekly-NHWC-90x180x5-xmajor-counts-v2')
         self.folder=self.cache/('prepared-'+identity(spec)[:16]);self.folder.mkdir(parents=True,exist_ok=True)
@@ -76,6 +81,7 @@ class CO2Preparation(PreparationModule):
                 splits=random_split(len(targets)),samples=len(targets),
                 excluded_overlapping_weeks=[str(w) for w in overlap if w not in run],
                 environment_mapping='Day-weight monthly JMA CO2 maps by the number of target-week days in each calendar month; these are weekly aggregates of monthly values, not weekly JMA observations',
+                analysis_start_week=str(ANALYSIS_START_WEEK),
                 split_note='Random 80/20 week holdout with random_state=42; three expanding chronological validation folds among development weeks',
                 missing_week_policy='Use longest continuous overlap; missing reporting weeks are not zero maps',
                 target_units='unscaled observation-record counts, including X records'))

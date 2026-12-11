@@ -101,8 +101,11 @@ map; `display_df` renders it without requiring a neural framework.
 
 ## Time alignment and fitted parameters
 
-Use the longest continuous overlap of bird reporting weeks and available monthly CO₂
-values; drop the first week when constructing lagged bird inputs. A week with no reported
+Use only complete bird weeks beginning on or after **2000-01-03** and overlapping
+available monthly CO₂ values. The readers audit but exclude pre-cutoff eBird records,
+and exclude JMA months before January 2000. No pre-2000 weeks enter prepared arrays. Keep the
+longest continuous overlap and drop its first week when constructing lagged bird inputs.
+A week with no reported
 records is missing, not an all-zero map. Within a reported week, unreported cells
 have zero counts. Dates/source hashes, coverage exclusions and audits are retained.
 
@@ -119,20 +122,23 @@ development and test, so this split can give an optimistic estimate of future
 forecast performance. The user's group selected random 80/20 for this project, and
 the module implements that choice while retaining the limitation in the split metadata.
 
-The uploaded weekly GPU experiment used the previous chronological split: 1,664
-development weeks and 417 later test weeks (January 2017–December 2024). Its
-validation-selected condition was `c0-raw__c1-minmax__calendar-on`; validation MSE
-was 0.552784 versus persistence 0.597777. On that chronological test, the model's
-MSE was 11.4341 versus persistence 12.4795, while persistence had lower MAE and
-spatial-distribution error. Seven alternative conditions had low-mass test outputs;
-the selected model passed its health check. These results are exploratory, and the
-test window overlaps years inspected in earlier monthly Q1 work. **Those scores do
-not evaluate the new random 80/20 split.** No random-split CNN result is claimed.
+The uploaded weekly GPU experiment used the earlier full-period dataset
+(1985–2024) and chronological split: 1,664 development weeks and 417 later test
+weeks (January 2017–December 2024). Its validation-selected condition was
+`c0-raw__c1-minmax__calendar-on`; validation MSE was 0.552784 versus persistence
+0.597777. On that chronological test, the model's MSE was 11.4341 versus
+persistence 12.4795, while persistence had lower MAE and spatial-distribution
+error. Seven alternative conditions had low-mass test outputs; the selected model
+passed its health check. These results are exploratory, and the test window
+overlaps years inspected in earlier monthly Q1 work. **They do not validate the
+2000-onward data range or the random 80/20 split.** The selected preprocessing
+recipe is retained pending a GPU study on the revised sample; no new-protocol CNN
+score is claimed.
 
 The saved [reference scaler](../src/models/q1_preprocessing/reference_scaler.json)
-documents selected-recipe parameters for the random seed-42 weekly development set.
-Use `fit_scaler` for a fold or any different split; do not reuse these values for
-other species or data.
+documents selected-recipe parameters for the random seed-42 development subset
+from the bundled weekly study after applying the 2000 cutoff. Use `fit_scaler` for
+a fold or any different split; do not reuse these values for other species or data.
 
 ## Interpretation and limits
 

@@ -26,6 +26,7 @@ def make_sources(folder,missing_week=None):
             'OBSERVATION COUNT':'X' if i==0 else '100','LATITUDE':0,'LONGITUDE':0,
             'OBSERVATION DATE':str(week.start_time.date())})
     rows.append(dict(rows[-1],**{'GLOBAL UNIQUE IDENTIFIER':'last-sunday','OBSERVATION DATE':'2001-12-30'}))
+    rows.append(dict(rows[0],**{'GLOBAL UNIQUE IDENTIFIER':'pre-cutoff','OBSERVATION DATE':'1999-12-31'}))
     rows.extend([dict(rows[1]),dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-date','OBSERVATION DATE':'bad'}),
         dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-geo','LATITUDE':91}),
         dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'other','SCIENTIFIC NAME':'Other species'})])
@@ -126,6 +127,8 @@ class PreparationTests(unittest.TestCase):
             self.assertTrue(np.all(prep.y.sum(axis=1)[:-1]==1));self.assertEqual(prep.y[-1].sum(),2.)
             audit=prep.manifest['sources']['ebird']['audit']
             self.assertEqual(audit['valid_records'],106);self.assertEqual(audit['x_records'],1)
+            self.assertEqual(audit['pre_cutoff_valid_records'],1)
+            self.assertTrue(all(pd.Period(w,freq='W-SUN').start_time>=pd.Timestamp('2000-01-03') for w in prep.manifest['sources']['ebird']['weeks']))
             self.assertEqual(audit['duplicate_identifier_rows'],1);self.assertEqual(audit['other_species_records'],1)
             self.assertEqual(audit['invalid_dates'],1);self.assertEqual(audit['invalid_coordinates'],1)
             np.testing.assert_array_equal(flatten_maps(prep.X[1:,:,:,0]),prep.y[:-1])
