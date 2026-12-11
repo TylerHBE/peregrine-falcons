@@ -1,19 +1,22 @@
 {
-  "format_version": 1,
+  "format_version": 3,
   "condition": "c0-raw__c1-minmax__calendar-on",
+  "split_method": "random_week_holdout",
+  "seed": 42,
   "parameters": {
     "co2_minimum": 327.2122497558594,
-    "co2_maximum": 437.50140380859375,
-    "year_mean": 2000.5404699738904,
-    "year_std": 9.211061960616155,
-    "training_months": 383,
-    "training_first_month": "1985-02",
-    "training_last_month": "2016-12"
+    "co2_maximum": 455.22723388671875,
+    "year_mean": 2004.6953125,
+    "year_std": 11.704302592687439,
+    "training_weeks": 1664,
+    "training_first_week": "1985-02-11",
+    "training_last_week": "2024-12-16"
   },
   "co2_units": "ppm",
   "calendar_columns": [
-    "year_zscore",
-    "month_sin",
-    "month_cos"
-  ]
+    "iso_year_zscore",
+    "week_sin",
+    "week_cos"
+  ],
+  "source_bundle_fingerprint": "5e57030850b466147aa23aa3ef0ab6adbc37697eb2ccd945a3b6ca79b51d4d42"
 }

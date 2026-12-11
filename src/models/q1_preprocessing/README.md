@@ -1,105 +1,94 @@
-# Q1: weekly CO₂ preprocessing
+# Q1 weekly preprocessing
 
-Prepare weekly global eBird and JMA CO₂ inputs for the question:
+Q1 predicts the weekly latitudinal and longitudinal distribution of reported
+Sandhill Crane observations from the previous week's bird records and current-week
+CO₂. The target is **reported eBird observation-record counts**, including valid
+`X` records; it is not an individual-bird census.
 
-> Predict the latitudinal and longitudinal distribution of bird population at a
-> given time for a given species based on CO₂ levels.
+## Selected input recipe
 
-The operational target is **reported observation records per cell**, not a census
-of individual birds. eBird records are aggregated by ISO week. JMA CO₂ remains a
-monthly source, so each week uses the value for the month containing that week's
-Thursday; no weekly CO₂ measurements are inferred. The recipe is
-**`c0-raw__c1-minmax__iso-week-calendar-on`**.
+The selected condition from weekly GPU validation is
+**`c0-raw__c1-minmax__calendar-on`**:
 
-## Selected transformations
+- Previous-week bird record counts stay raw.
+- Current-week JMA surface CO₂ is min–max scaled using the fitting weeks only.
+- The separate calendar vector uses training-standardized ISO year and fixed
+  `sin(2π × ISO week / 53)`, `cos(2π × ISO week / 53)` features.
+- Temperature stays zero; x/y coordinates stay fixed in `[-1, 1]`.
+- Current-week targets remain raw record counts.
 
-| Input | Preparation |
-|---|---|
-| Previous week's eBird map | Raw record counts; no log transformation |
-| Current week's JMA surface CO₂ | Monthly value, min–max scaled on training weeks/cells |
-| ISO target year | Standardized using training-week mean and population standard deviation |
-| ISO target week | Fixed sine/cosine encoding over 53 weeks |
-| Geographic positions | Fixed x/y channels in [-1,1] |
-| Current-week targets | Raw record counts, unscaled |
+JMA publishes monthly CO₂ maps. Each weekly CO₂ map is the day-weighted mean of
+the regridded monthly map(s) overlapping that ISO Monday–Sunday week. This is a
+weekly aggregation of monthly values, not an observed weekly JMA product.
 
-## Setup and quick start
-
-Run from the repository root using Python 3.12:
-
-```bash
-python -m pip install -r requirements-q1.txt
-python -m examples.prepare_q1 \
-  --ebird-csv /path/to/sandhill_crane.csv \
-  --co2-netcdf /path/to/jma_co2_monthly_global_198501-202412_v2026.nc \
-  --output-dir /path/to/prepared_q1
-```
-
-Dependencies are NumPy, pandas, SciPy, netCDF4, python-dotenv and Matplotlib.
-Preparation requires no GPU and imports no neural framework.
+## API
 
 ```python
 from src.models.q1_preprocessing import CO2Preparation
 
 prep = CO2Preparation(
+    name="q1_co2",
     species_name="Antigone canadensis",
     ebird_csv="/path/to/sandhill_crane.csv",
     co2_netcdf="/path/to/jma_co2_monthly_global_198501-202412_v2026.nc",
+    cache_dir=".cache/q1_weekly",
 ).prepare()
 
-X_train, y_train = prep.training_set()
-inputs = prep.model_inputs(prep.split["development"], layout="NCHW")
-# inputs["geographic"]: [N,5,90,180]
-# inputs["calendar"]:   [N,3]
+X_train, y_train = prep.training_set()  # float32 [N,90,180,5], raw targets
+model_inputs = prep.model_inputs(prep.split["development"], layout="NHWC")
+geographic = model_inputs["geographic"]  # [N,90,180,5]
+calendar = model_inputs["calendar"]      # [N,3]
+X_test, y_test = prep.test_set()
+
+# Fit a separate scaler on each fold's training weeks.
+fold = prep.split["folds"][0]
+fold_scaler = prep.fit_scaler(fold["train"])
+X_val, y_val = prep.as_numpy(fold["validation"], scaler=fold_scaler)
+cal_val = prep.calendar_inputs(fold["validation"], scaler=fold_scaler)
 ```
 
-## Data and tensor contract
+`CO2Preparation` retains Tyler's `PreparationModule` names: `prepare`,
+`training_set`, `test_set`, `tensor_to_df`, and `display_df`. It returns NumPy
+arrays and does not import or run a neural framework. `to_model_inputs` supports
+NHWC (Keras) and NCHW (PyTorch); calendar values are a separate input.
 
-- **eBird:** CSV containing scientific name, record identifier, observation count,
-  latitude, longitude and observation date. Filter by scientific name and count
-  valid records, including `X`; audit repeated identifiers, invalid dates and coordinates.
-- **JMA:** monthly global `co2_surf` in ppm. Use the combined NetCDF and acquisition
-  instructions from the project's
-  [JMA release](https://github.com/TylerHBE/peregrine-falcons/releases/tag/jma-co2-2026-12-09).
-- Align CO₂ using spherical-area-weighted geographic overlap on a global 2° grid.
-  Associate each ISO week with the month containing its Thursday, use the longest
-  continuous overlap, and drop its first week for lag construction. Missing reporting
-  weeks are not imputed as zero maps. Raw files stay unchanged.
+## Data and geographic contract
 
-Canonical inputs are float32 **`[N,90,180,5]`**, ordered
-`[previous birds, current CO₂, zero temperature, x, y]`. Calendar inputs are a
-separate float32 **`[N,3]`** array. Targets are float32 **`[N,16200]`**, with
-**`pos = x * 90 + y`**. `flatten_maps` and `restore_maps` reverse that conversion.
+The eBird reader counts each valid species record once, audits duplicate IDs, and
+records invalid dates/coordinates and `X` rows. It excludes partial source-boundary
+weeks, never fills unreported weeks with zero, and uses the longest continuous
+complete reporting run that overlaps JMA coverage. The first week is dropped for
+the one-week lag. The source global grid is aligned to fixed 2° cells by
+spherical-area-weighted footprint overlap with periodic longitude; source files
+are never modified.
 
-The export includes geographic inputs, calendar inputs, targets, dates, grid lookup,
-chronological splits, fitted scalers and source/audit metadata. Generated data and
-checkpoints remain outside the code commit.
+Geographic arrays are float32 `[N,90,180,5]`, with channel order
+`[previous birds, current CO₂, zero temperature, x, y]`. Targets are float32
+`[N,16200]` in Tyler's x-major order `pos = x * 90 + y`. `flatten_maps` and
+`restore_maps` reverse one another.
 
-**Model integration:** this module provides weekly multichannel inputs and preserves
-the preparation method names. The model accepts the geographic/calendar arrays above.
-See the
-[full integration guide](../../docs/q1_preprocessing.md#python-api-and-model-contract).
+`Q1Scaler` pools training-week cells for CO₂ min–max fitting. It does not clip
+future CO₂ outside the training range and uses a denominator of 1 for a constant
+channel. ISO year uses training-week mean and population standard deviation; it is
+not clipped, and a constant-year fit uses denominator 1. Seasonal features are
+not fitted or scaled. Coordinates and targets do not enter scaler fitting.
 
-## Validation and reproduction
+## Random train/test decision
 
-The historical Sandhill Crane experiment used monthly targets. Its reported scores
-below do **not** validate the weekly aggregation or the new weekly model. For the
-weekly model, the final expanding fold is used for validation and the chronological
-final-test period remains held out. The default preparation scaler fits development
-weeks; training fits its own scaler on the selected fold's training weeks.
-Future CO₂/year values are not clipped.
+The default split randomly assigns 80% of paired weeks to development and 20% to
+test using `random_state=42`. Three expanding validation folds are formed in
+chronological order from the randomly selected development weeks; scaler fitting
+uses only each fold's training indices. This follows the group's decision to
+evaluate randomly withheld weeks from the observed period.
 
-The legacy monthly condition's validation MSE was **7.476056**. Its follow-up test MSE was
-**206.740238**, versus persistence **428.592155**. The follow-up is exploratory because
-earlier test outcomes had been inspected. This is a single-species, single-seed result;
-five-species transfer remains outstanding. It does not establish a causal CO₂ effect.
+Interpret the random test as **within-period held-out-week generalization**, not
+future forecasting. Adjacent weekly maps and seasonal migration patterns are
+correlated; a random split can put neighboring weeks in both development and test
+and can produce a more optimistic score than testing on later years. The returned
+weekly GPU run used a chronological holdout, so its test metrics are not evidence
+for this random-split protocol. Its validation-selected recipe is preserved as
+the current preprocessing choice; no random-split CNN score is claimed here.
 
-The [reference scaler](reference_scaler.json) is for that legacy monthly experiment
-and is not compatible with the weekly scaler format. No CNN executes in this
-preparation export.
-
-```bash
-python -m unittest discover -s tests -p 'test_q1_preprocessing.py' -v
-```
-
-See the [full Q1 guide](../../docs/q1_preprocessing.md) for API details, audit
-policies, model integration, saved parameters and interpretation of the results.
+The current selected scaler is recorded in `reference_scaler.json` for the
+documented random seed and full development selection. For a different split or
+fold, call `fit_scaler` on that training subset.

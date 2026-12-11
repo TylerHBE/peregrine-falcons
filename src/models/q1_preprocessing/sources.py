@@ -6,7 +6,7 @@ from netCDF4 import Dataset, num2date
 from .io import digest_file, identity, read_json, write_json
 from .geometry import cell_indices, overlap_weights, regrid
 
-BIRD_SOURCE_ALGORITHM = 'global2deg-area-overlap-record-count-v3-iso-weeks'
+BIRD_SOURCE_ALGORITHM = 'global2deg-area-overlap-record-count-v4-complete-iso-weeks'
 CO2_SOURCE_ALGORITHM = 'global2deg-area-overlap-co2-v2'
 
 
@@ -27,6 +27,7 @@ def bird_maps(path, cache, *, species_name, rerun=False):
         invalid_either=0, duplicate_identifier_rows=0, missing_identifiers=0,
         duplicate_policy='Audit repeated nonempty identifiers; count every valid source record',
         x_records=0, valid_records=0, observed_week_count=0)
+    first_date=last_date=None
     for chunk in pd.read_csv(path, dtype=str, keep_default_na=False, chunksize=250000):
         audits['rows'] += len(chunk)
         required = {'SCIENTIFIC NAME', 'OBSERVATION DATE', 'LATITUDE', 'LONGITUDE', 'GLOBAL UNIQUE IDENTIFIER', 'OBSERVATION COUNT'}
@@ -58,26 +59,52 @@ def bird_maps(path, cache, *, species_name, rerun=False):
         valid = valid_geo & valid_date
         audits['x_records'] += int((chunk['OBSERVATION COUNT'].eq('X').to_numpy() & valid).sum())
         audits['valid_records'] += int(valid.sum())
+        observed_dates=dates[valid]
+        if len(observed_dates):
+            first_date=observed_dates.min() if first_date is None else min(first_date,observed_dates.min())
+            last_date=observed_dates.max() if last_date is None else max(last_date,observed_dates.max())
         weeks = dates[valid].dt.to_period('W-SUN').astype(str).to_numpy()
         y, x = cell_indices(lat[valid], lon[valid])
         cells = y*180+x
         for week in np.unique(weeks):
             counts.setdefault(week, np.zeros(16200, dtype=np.int64))
             counts[week] += np.bincount(cells[weeks == week], minlength=16200)
-    weeks = sorted(counts)
-    if not weeks:
+    observed_weeks = sorted(counts)
+    if not observed_weeks:
         raise ValueError('No valid observation records for species '+species_name)
-    maps = np.stack([counts[w].reshape(90,180) for w in weeks]).astype(np.float32)
-    if int(maps.sum(dtype=np.float64)) != audits['valid_records']:
+    periods=pd.PeriodIndex(observed_weeks,freq='W-SUN')
+    complete=[w for w in periods if w.start_time>=first_date.normalize() and w.end_time.normalize()<=last_date.normalize()]
+    weeks=[str(w) for w in complete]
+    if not weeks:raise ValueError('No complete ISO weeks lie within the valid eBird date range')
+    maps=np.stack([counts[w].reshape(90,180) for w in weeks]).astype(np.float32)
+    excluded=sum(int(counts[str(w)].sum()) for w in periods if w not in complete)
+    if int(maps.sum(dtype=np.float64))+excluded!=audits['valid_records']:
         raise AssertionError('Observation-record count conservation failed')
-    audits['observed_week_count'] = len(weeks)
-    all_weeks = pd.period_range(weeks[0], weeks[-1], freq='W-SUN')
+    audits['observed_week_count'] = len(observed_weeks)
+    audits['complete_observed_week_count']=len(complete)
+    audits['selected_complete_week_records']=int(maps.sum(dtype=np.float64))
+    audits['partial_boundary_records']=excluded
+    audits['partial_boundary_weeks']=[str(w) for w in periods if w not in complete]
+    audits['source_first_record_date']=str(first_date.date());audits['source_last_record_date']=str(last_date.date())
+    all_weeks = pd.period_range(periods[0], periods[-1], freq='W-SUN')
     audits['missing_reporting_weeks'] = [str(w) for w in all_weeks if str(w) not in counts]
     meta = dict(source=source, algorithm=BIRD_SOURCE_ALGORITHM, key=key, weeks=weeks, audit=audits,
                 missing_policy='A week with no species reports is missing, never imputed as zero')
     np.save(folder/'maps.npy', maps)
     write_json(folder/'manifest.json', meta)
     return maps, pd.PeriodIndex(weeks, freq='W-SUN'), meta
+
+
+def week_month_weights(week):
+    """Calendar-month pieces weighted by days within an ISO Monday-Sunday week."""
+    period=week if isinstance(week,pd.Period) else pd.Period(week,freq='W-SUN')
+    cursor=period.start_time.normalize();end=period.end_time.normalize()+pd.Timedelta(days=1);pieces=[]
+    while cursor<end:
+        boundary=min(end,cursor+pd.offsets.MonthBegin(1))
+        pieces.append((cursor.strftime('%Y-%m'),(boundary-cursor).days/7.0))
+        cursor=boundary
+    if not np.isclose(sum(weight for _,weight in pieces),1.0):raise AssertionError('Weekly month weights must sum to one')
+    return pieces
 
 
 def longest_continuous(weeks):
