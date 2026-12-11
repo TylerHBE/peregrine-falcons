@@ -129,6 +129,7 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(audit['valid_records'],106);self.assertEqual(audit['x_records'],1)
             self.assertEqual(audit['pre_cutoff_valid_records'],1)
             self.assertTrue(all(pd.Period(w,freq='W-SUN').start_time>=pd.Timestamp('2000-01-03') for w in prep.manifest['sources']['ebird']['weeks']))
+            self.assertEqual(prep.manifest['sources']['co2']['analysis_start_month'],'2000-01')
             self.assertEqual(audit['duplicate_identifier_rows'],1);self.assertEqual(audit['other_species_records'],1)
             self.assertEqual(audit['invalid_dates'],1);self.assertEqual(audit['invalid_coordinates'],1)
             np.testing.assert_array_equal(flatten_maps(prep.X[1:,:,:,0]),prep.y[:-1])
