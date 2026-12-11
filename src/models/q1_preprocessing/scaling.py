@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from .io import read_json, write_json
 
-CONDITION = 'c0-raw__c1-minmax__iso-week-calendar-on'
+CONDITION = 'c0-raw__c1-minmax__calendar-on'
 
 
 def calendar_array(weeks):
@@ -11,7 +11,7 @@ def calendar_array(weeks):
     if dates.hasnans:
         raise ValueError('Calendar weeks must be valid ISO weeks')
     iso = dates.start_time.isocalendar()
-    phase = 2 * np.pi * (iso.week.to_numpy() - 1) / 53
+    phase = 2 * np.pi * iso.week.to_numpy() / 53
     return np.column_stack((iso.year, np.sin(phase), np.cos(phase))).astype(np.float32)
 
 
@@ -71,7 +71,7 @@ class Q1Scaler:
     def to_dict(self):
         if self.parameters is None:
             raise ValueError('Scaler is not fitted')
-        return dict(format_version=2, condition=CONDITION, parameters=self.parameters,
+        return dict(format_version=3, condition=CONDITION, parameters=self.parameters,
                     co2_units='ppm', calendar_columns=['iso_year_zscore','week_sin','week_cos'])
 
     def save(self, path):
@@ -80,6 +80,6 @@ class Q1Scaler:
     @classmethod
     def load(cls, path):
         value = read_json(path)
-        if value.get('format_version') != 2 or value.get('condition') != CONDITION:
+        if value.get('format_version') != 3 or value.get('condition') != CONDITION:
             raise ValueError('Expected the selected weekly Q1 scaler format')
         return cls(value['parameters'])

@@ -9,23 +9,27 @@ import numpy as np
 import pandas as pd
 from netCDF4 import Dataset,date2num
 from src.PreparationModule import PreparationModule
-from src.q1_preprocessing import CO2Preparation,Q1Scaler,flatten_maps,restore_maps
-from src.q1_preprocessing.geometry import cell_indices,overlap_weights,regrid
-from src.q1_preprocessing.scaling import calendar_array
-from src.q1_preprocessing.sources import bird_maps
+from src.models.q1_preprocessing import CO2Preparation,Q1Scaler,flatten_maps,restore_maps
+from src.models.q1_preprocessing.geometry import cell_indices,overlap_weights,regrid
+from src.models.q1_preprocessing.preparation import random_split
+from src.models.q1_preprocessing.scaling import calendar_array
+from src.models.q1_preprocessing.sources import bird_maps,week_month_weights
 
 
-def make_sources(folder,missing_month=None):
+def make_sources(folder,missing_week=None):
     months=pd.period_range('2000-01',periods=24,freq='M')
+    weeks=pd.period_range('2000-01-03','2001-12-30',freq='W-SUN')
     rows=[]
-    for i,month in enumerate(months):
-        if str(month)==missing_month:continue
+    for i,week in enumerate(weeks):
+        if str(week)==missing_week:continue
         rows.append({'GLOBAL UNIQUE IDENTIFIER':str(i),'SCIENTIFIC NAME':'Antigone canadensis',
             'OBSERVATION COUNT':'X' if i==0 else '100','LATITUDE':0,'LONGITUDE':0,
-            'OBSERVATION DATE':str(month)+'-01'})
-    rows.extend([dict(rows[0]),dict(rows[0],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-date','OBSERVATION DATE':'bad'}),
-        dict(rows[0],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-geo','LATITUDE':91}),
-        dict(rows[0],**{'GLOBAL UNIQUE IDENTIFIER':'other','SCIENTIFIC NAME':'Other species'})])
+            'OBSERVATION DATE':str(week.start_time.date())})
+    rows.append(dict(rows[-1],**{'GLOBAL UNIQUE IDENTIFIER':'last-sunday','OBSERVATION DATE':'2001-12-30'}))
+    rows.append(dict(rows[0],**{'GLOBAL UNIQUE IDENTIFIER':'pre-cutoff','OBSERVATION DATE':'1999-12-31'}))
+    rows.extend([dict(rows[1]),dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-date','OBSERVATION DATE':'bad'}),
+        dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'invalid-geo','LATITUDE':91}),
+        dict(rows[1],**{'GLOBAL UNIQUE IDENTIFIER':'other','SCIENTIFIC NAME':'Other species'})])
     csv=folder/'birds.csv';pd.DataFrame(rows).to_csv(csv,index=False)
     nc=folder/'co2.nc'
     with Dataset(nc,'w') as ds:
@@ -87,6 +91,21 @@ class ScalingTests(unittest.TestCase):
         self.assertTrue(np.isfinite(cal).all())
         self.assertEqual(cal[1,0],1.)
 
+    def test_random_80_20_split_is_reproducible_and_folds_stay_in_development(self):
+        split=random_split(100,seed=42);again=random_split(100,seed=42)
+        self.assertEqual(split,again)
+        self.assertEqual(len(split['development']),80);self.assertEqual(len(split['final_test']),20)
+        self.assertFalse(set(split['development'])&set(split['final_test']))
+        self.assertEqual(len(split['folds']),3)
+        for fold in split['folds']:
+            self.assertTrue(set(fold['train']).issubset(split['development']))
+            self.assertTrue(set(fold['validation']).issubset(split['development']))
+            self.assertFalse(set(fold['train'])&set(fold['validation']))
+
+    def test_week_month_day_weights(self):
+        pieces=week_month_weights('2000-02-28/2000-03-05')
+        self.assertEqual(pieces,[('2000-02',3/7),('2000-03',4/7)])
+
     def test_invalid_fit_and_inactive_channel(self):
         X=np.zeros((2,90,180,5),np.float32)
         for indices in ([],[0,0],[-1],[2]):
@@ -102,16 +121,23 @@ class PreparationTests(unittest.TestCase):
             folder=Path(tmp);csv,nc=make_sources(folder)
             prep=CO2Preparation(ebird_csv=csv,co2_netcdf=nc,cache_dir=folder/'cache').prepare()
             self.assertIsInstance(prep,PreparationModule)
-            self.assertEqual(prep.X.shape,(23,90,180,5));self.assertEqual(prep.y.shape,(23,16200))
-            self.assertEqual(str(prep.dates[0]),'2000-02')
-            self.assertEqual(float(prep.X[0,:,:,0].sum()),2.)
-            self.assertTrue(np.all(prep.y.sum(axis=1)==1))
+            self.assertEqual(prep.X.shape,(103,90,180,5));self.assertEqual(prep.y.shape,(103,16200))
+            self.assertEqual(str(prep.dates[0]),'2000-01-10/2000-01-16')
+            self.assertEqual(float(prep.X[0,:,:,0].sum()),1.)
+            self.assertTrue(np.all(prep.y.sum(axis=1)[:-1]==1));self.assertEqual(prep.y[-1].sum(),2.)
             audit=prep.manifest['sources']['ebird']['audit']
-            self.assertEqual(audit['valid_records'],25);self.assertEqual(audit['x_records'],2)
+            self.assertEqual(audit['valid_records'],106);self.assertEqual(audit['x_records'],1)
+            self.assertEqual(audit['pre_cutoff_valid_records'],1)
+            self.assertTrue(all(pd.Period(w,freq='W-SUN').start_time>=pd.Timestamp('2000-01-03') for w in prep.manifest['sources']['ebird']['weeks']))
+            self.assertEqual(prep.manifest['sources']['co2']['analysis_start_month'],'2000-01')
             self.assertEqual(audit['duplicate_identifier_rows'],1);self.assertEqual(audit['other_species_records'],1)
             self.assertEqual(audit['invalid_dates'],1);self.assertEqual(audit['invalid_coordinates'],1)
             np.testing.assert_array_equal(flatten_maps(prep.X[1:,:,:,0]),prep.y[:-1])
-            self.assertEqual(prep.scaler.parameters['co2_maximum'],418.)
+            self.assertEqual(prep.manifest['splits']['split_method'],'random_week_holdout')
+            self.assertEqual(len(prep.manifest['splits']['development']),82)
+            self.assertEqual(len(prep.manifest['splits']['final_test']),21)
+            self.assertGreater(prep.scaler.parameters['co2_maximum'],400.)
+            self.assertLessEqual(prep.scaler.parameters['co2_maximum'],423.)
             original=prep.scaler.to_dict();fold=prep.split['folds'][0]
             fitted=prep.fit_scaler(fold['train']);self.assertEqual(prep.scaler.to_dict(),original)
             X,y=prep.as_numpy(fold['validation'],scaler=fitted)
@@ -119,19 +145,19 @@ class PreparationTests(unittest.TestCase):
             tensors=prep.model_inputs([0,1]);self.assertEqual(tensors['geographic'].shape,(2,5,90,180))
             self.assertEqual(tensors['calendar'].shape,(2,3))
             self.assertTrue(tensors['geographic'].flags.c_contiguous)
-            df=prep.tensor_to_df(prep.y[0],year=2000,month=2)
+            df=prep.tensor_to_df(prep.y[0],year=2000,week=2)
             self.assertEqual(len(df),16200);self.assertEqual(df.Count.sum(),1.)
             with self.assertRaises(ValueError):prep.tensor_to_df(np.zeros((180,90)))
             cached=CO2Preparation(ebird_csv=csv,co2_netcdf=nc,cache_dir=folder/'cache').prepare()
             np.testing.assert_array_equal(cached.X,prep.X)
             self.assertNotIn('torch',sys.modules);self.assertNotIn('keras',sys.modules)
 
-    def test_missing_reporting_month_is_not_imputed(self):
+    def test_missing_reporting_week_is_not_imputed(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp);csv,nc=make_sources(folder,missing_month='2000-06')
+            folder=Path(tmp);csv,nc=make_sources(folder,missing_week='2000-06-05/2000-06-11')
             prep=CO2Preparation(ebird_csv=csv,co2_netcdf=nc,cache_dir=folder/'cache').prepare()
-            self.assertEqual(str(prep.dates[0]),'2000-08')
-            self.assertIn('2000-06',prep.manifest['sources']['ebird']['audit']['missing_reporting_months'])
+            self.assertNotIn(pd.Period('2000-06-05/2000-06-11',freq='W-SUN'),prep.dates)
+            self.assertIn('2000-06-05/2000-06-11',prep.manifest['sources']['ebird']['audit']['missing_reporting_weeks'])
             self.assertTrue(np.all(prep.y.sum(axis=1)>0))
 
     def test_unreported_species_fails_with_clear_error(self):
@@ -148,10 +174,11 @@ class PreparationTests(unittest.TestCase):
                 '--cache-dir',str(folder/'cache')],cwd=Path(__file__).resolve().parents[1],
                 check=True,text=True,capture_output=True)
             self.assertIn('No CNN executed',result.stdout)
-            self.assertEqual(np.load(output/'geographic.npy').shape,(23,90,180,5))
-            self.assertEqual(np.load(output/'calendar.npy').shape,(23,3))
-            np.testing.assert_array_equal(np.load(output/'targets.npy').sum(axis=1),1)
-            self.assertEqual(len(json.loads((output/'splits.json').read_text())['development']),18)
+            self.assertEqual(np.load(output/'geographic.npy').shape,(103,90,180,5))
+            self.assertEqual(np.load(output/'calendar.npy').shape,(103,3))
+            sums=np.load(output/'targets.npy').sum(axis=1)
+            self.assertTrue(np.all(sums[:-1]==1));self.assertEqual(sums[-1],2.)
+            self.assertEqual(len(json.loads((output/'splits.json').read_text())['development']),82)
 
     def test_invalid_co2_units_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
