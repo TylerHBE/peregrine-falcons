@@ -12,3 +12,11 @@ model_visualizations
 /artifacts/
 /.venv/
 __pycache__/
+
+# Generated Q3 arrays, caches and local environments
+/.cache/
+/artifacts/
+/.venv/
+__pycache__/
+# Compact Q3 validation evidence belongs in code review
+!/docs/q3_results/*.csv

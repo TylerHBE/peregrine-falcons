@@ -14,3 +14,13 @@ features. Each weekly CO₂ map combines post-2000 monthly JMA maps in proportio
 the number of days that each month overlaps the week. Start with
 `examples/prepare_q1.py` and `requirements-q1.txt`; the multichannel model is in
 `src/models/CO2_multichannel_deep_network`.
+
+
+## Q3: selected weekly previous-distribution preprocessing
+
+The [Q3 module and README](src/q3_preprocessing/README.md) prepare global 2° weekly
+inputs from 2000 onward, with a reproducible random 80/20 split: raw previous-week
+observation records plus training-standardized ISO year and sine/cosine ISO week.
+See [methods and study limitations](docs/q3_preprocessing.md) and
+`requirements-q3.txt`. Explicit NumPy/model adapters document the integration
+boundary with the existing DataFrame trainer. Large data and GPU artifacts are excluded.
