@@ -1,37 +1,40 @@
-# Peregrine Falcon team codebase
+# Peregrine Falcons
 
-This repository contains code for both the models and the report website for our Data 3301 team.
+This repository contains the team’s modeling code, selected preprocessing modules,
+and project website in `site/`.
 
 ## Using the models
 
-To run the models, run "inv -l" in your command prompt in the base directory of the repository. This command will show you how to interact with the models
+Run `inv -l` from the repository root to see the available model commands.
 
-## Q1 weekly CO₂ preprocessing
+## Selected weekly preprocessing
 
-[Selected Q1 preprocessing](src/models/q1_preprocessing/README.md) provides global 2°
-weekly eBird inputs from 2000 onward, a reproducible random 80/20 split, and calendar
-features. Each weekly CO₂ map combines post-2000 monthly JMA maps in proportion to
-the number of days that each month overlaps the week. Start with
-`examples/prepare_q1.py` and `requirements-q1.txt`; the multichannel model is in
-`src/models/CO2_multichannel_deep_network`.
+- **Q1 — CO₂:** [module and README](src/models/q1_preprocessing/README.md) prepare
+  global 2° weekly eBird inputs from 2000 onward, with current-week JMA CO₂ and
+  training-fitted min–max scaling. Start with `examples/prepare_q1.py` and
+  `requirements-q1.txt`.
+- **Q2 — Temperature:** [module and README](src/q2_weekly_preprocessing/README.md)
+  prepare post-2000 weekly eBird inputs and day-weighted weekly ERA5 temperature
+  on the global 2° grid. The selected recipe uses raw bird counts,
+  training-fitted temperature standardization, and calendar inputs. See
+  [Q2 weekly methods and historical GPU evidence](docs/q2_weekly_preprocessing.md),
+  `examples/prepare_q2_weekly.py`, and `requirements-q2-weekly.txt`.
+- **Q3 — Previous distribution:** [module and README](src/q3_preprocessing/README.md)
+  prepare post-2000 weekly inputs with raw previous-week observation records and
+  training-standardized ISO-year plus sine/cosine ISO-week features. See
+  [methods and study limitations](docs/q3_preprocessing.md),
+  `examples/prepare_q3.py`, and `requirements-q3.txt`.
 
+All three selected recipes came from earlier GPU studies using a different
+evaluation protocol. Their rankings have not been re-evaluated on the revised
+post-2000 random 80/20 split. Large input data and GPU artifacts are kept outside
+the code checkout.
 
-## Q3: selected weekly previous-distribution preprocessing
+## Bird data for visualizations
 
-The [Q3 module and README](src/q3_preprocessing/README.md) prepare global 2° weekly
-inputs from 2000 onward, with a reproducible random 80/20 split: raw previous-week
-observation records plus training-standardized ISO year and sine/cosine ISO week.
-See [methods and study limitations](docs/q3_preprocessing.md) and
-`requirements-q3.txt`. Explicit NumPy/model adapters document the integration
-boundary with the existing DataFrame trainer. Large data and GPU artifacts are excluded.
-
-## Q2: selected weekly temperature preprocessing
-
-The [Q2 weekly module and README](src/q2_weekly_preprocessing/README.md) prepare
-post-2000 weekly eBird inputs and day-weighted weekly ERA5 temperature on the global
-2° grid. It applies the validation-selected raw-bird / standardized-temperature /
-calendar-on recipe, with a reproducible random 80/20 split. See [Q2 weekly methods
-and historical GPU evidence](docs/q2_weekly_preprocessing.md) and
-`requirements-q2-weekly.txt`. The historical GPU ranking used a different,
-full-history chronological split; a new GPU run is needed to evaluate this revised
-protocol. Large data and GPU artifacts remain excluded.
+See the **[eBird species datasets](datasets/ebird_species/README.md)** for
+downloadable CSV bundles, column definitions, extraction instructions, citation,
+and Sandhill Crane verification results. The data cover American White Pelican,
+Anna’s Hummingbird, Tree Swallow, Dark-eyed Junco, and a Sandhill Crane
+verification dataset. Large CSVs are distributed through the linked GitHub
+Release; code, documentation, checksums, and provenance are versioned here.

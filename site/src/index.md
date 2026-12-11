@@ -13,6 +13,18 @@ const seasonalLatitudeData = await FileAttachment(
   "./data/seasonal_latitude_summary.csv"
 ).csv({typed: true});
 
+const q1PreprocessedInputs = await FileAttachment(
+  "./data/q1_preprocessed_inputs.png"
+).url();
+
+const q2PreprocessedInputs = await FileAttachment(
+  "./data/q2_preprocessed_inputs.png"
+).url();
+
+const q3PreprocessedInputs = await FileAttachment(
+  "./data/q3_preprocessed_inputs.png"
+).url();
+
 ```
 
 <div class="pf-report">
@@ -23,6 +35,7 @@ const seasonalLatitudeData = await FileAttachment(
       <a href="#introduction">Introduction</a>
       <a href="#exploration">Exploration</a>
       <a href="#eda">EDA</a>
+      <a href="#preprocessing">Preprocessing</a>
       <a href="#model-structure">Model design</a>
       <a href="#questions">Predictive questions</a>
       <a href="#decisions">Decisions</a>
@@ -69,45 +82,39 @@ const seasonalLatitudeData = await FileAttachment(
         <summary>
           <span class="dataset-no">DATASET I</span>
           <span class="dataset-title">Bird observations</span>
-          <span class="dataset-brief">eBird observations provide species, dates, locations, counts, and survey information that can be used to examine migration over time.</span>
+          <span class="dataset-brief">The eBird Basic Dataset contains bird-observation records with species, dates, locations, and reported counts.</span>
           <span class="toggle" aria-hidden="true">⌄</span>
         </summary>
         <div class="dataset-preview">
         </div>
         <div class="dataset-expanded">
-          <div class="expanded-block"><h4>Source and collection</h4><p>The source is a Sandhill Crane (<em>Antigone canadensis</em>) observation extract from <a href="https://www.birds.cornell.edu/landtrust/download-ebird-data">eBird / Cornell Lab of Ornithology</a>, with record identifiers, species names, reported counts, coordinates, and dates. The working CSV contained 363,498 records before date validation. This extract does not contain checklist-level survey effort, so we cannot infer absolute bird population from observation frequency.</p><p class="placeholder">[Required provenance: add the URL for the exact downloaded file or eBird export, its version/access date, license or citation, and the query/filter settings used to create this extract.]</p></div>
-          <div class="expanded-block"><h4>Structure and quality notes</h4><p>One row represents one reported observation record. The analysis currently uses observation date, latitude, longitude, species identity, and reported count where available; the raw file also contains identifiers used for validation. The report should state the final row and column counts after all filters, list missing-value counts for every modeled feature and target, and link to a data dictionary.</p><p class="placeholder">[Add the final dimensions, a concise data dictionary link, duplicate-record policy, coordinate-range checks, and any fields excluded from modeling.]</p></div>
-          <div class="expanded-block"><h4>Preparation and cleaning</h4><p>We parsed observation dates, removed one record lacking a valid date, checked latitude and longitude bounds, and restricted the analysis to 2015–2024 (233,889 records). The subsequent aggregation and seasonal findings are reported in EDA rather than as a characteristic of the source data. These steps do not correct spatial or survey-effort bias.</p></div>
+          <div class="expanded-block"><h4>About the dataset</h4><p>The <a href="https://www.birds.cornell.edu/landtrust/download-ebird-data">eBird Basic Dataset</a>, maintained by the Cornell Lab of Ornithology, compiles bird observations submitted through eBird. Records include species, date, location, and reported-count information. The dataset describes reported sightings; observation density varies with observer participation and survey effort, so it is not a population census.</p></div>
         </div>
       </details>
       <details class="dataset" name="dataset-explorer">
         <summary>
           <span class="dataset-no">DATASET II</span>
-          <span class="dataset-title">Environmental and habitat context</span>
-          <span class="dataset-brief">Candidate air-quality, habitat, and disturbance measurements for testing regional context beyond calendar time.</span>
+          <span class="dataset-title">Temperature and climate — ERA5</span>
+          <span class="dataset-brief">ERA5 provides global historical weather estimates, including monthly 2 m air temperature.</span>
           <span class="toggle" aria-hidden="true">⌄</span>
         </summary>
         <div class="dataset-preview">
         </div>
         <div class="dataset-expanded">
-          <div class="expanded-block"><h4>Source and collection</h4><p class="placeholder">[If used: add the selected source, provider, exact file/API URL, access date, citation/license, units, date range, spatial coverage, observational unit, and dimensions. If not used: move this discussion to Q02 approaches tried or the appendix.]</p></div>
-          <div class="expanded-block"><h4>Preparation and alignment</h4><p class="placeholder">[If used: explain how measurements are matched to observation locations and dates, all aggregation or nearest-location choices, unmatched rows, missingness, and the possible effect on results.]</p></div>
-          <div class="expanded-block"><h4>Decision checkpoint</h4><p>Keep this card in the final report only after the team uses and documents the selected source. Otherwise, retain it as a candidate source in Q02’s approaches considered or in the appendix.</p></div>
+          <div class="expanded-block"><h4>About the dataset</h4><p><a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means">ERA5 monthly averaged data</a> is a global atmospheric reanalysis produced by ECMWF through the Copernicus Climate Change Service. It combines observations with a numerical weather model to estimate historical atmospheric conditions. The project file contains monthly 2 m air temperature on a 0.25° global grid in kelvin, from January 1940 through November 2026; October and November 2026 are preliminary ERA5T values. These are reanalysis estimates, not direct measurements at every grid cell.</p></div>
         </div>
       </details>
       <details class="dataset" name="dataset-explorer">
         <summary>
           <span class="dataset-no">DATASET III</span>
-          <span class="dataset-title">Temperature and climate</span>
-          <span class="dataset-brief">Candidate PRISM temperature and precipitation estimates for representing regional climate conditions.</span>
+          <span class="dataset-title">Carbon dioxide — JMA</span>
+          <span class="dataset-brief">JMA’s Global CO₂ Distribution product provides monthly, global estimates of atmospheric carbon dioxide.</span>
           <span class="toggle" aria-hidden="true">⌄</span>
         </summary>
         <div class="dataset-preview">
         </div>
         <div class="dataset-expanded">
-          <div class="expanded-block"><h4>Source and collection</h4><p class="placeholder">[If used: add the exact PRISM product and file/API URL, access date, citation, resolution, units, geographic coverage, observational unit, and dimensions.]</p></div>
-          <div class="expanded-block"><h4>Structure and alignment</h4><p class="placeholder">[If used: state whether a row represents a grid cell-day, grid cell-month, or another unit; document the spatial-temporal match to eBird observations, retained matches, gaps, and all transformations.]</p></div>
-          <div class="expanded-block"><h4>Decision checkpoint</h4><p>Keep this card in the final report only after climate features are actually used and documented. Otherwise, retain the candidate-source record in Q02’s approaches considered or in the appendix.</p></div>
+          <div class="expanded-block"><h4>About the dataset</h4><p>The <a href="https://www.data.jma.go.jp/ghg/kanshi/co2data/co2_mapdata_e.html">Japan Meteorological Agency’s Global CO₂ Distribution</a> product uses an atmospheric inversion system and observations from a worldwide monitoring network to estimate global CO₂ patterns. The project’s combined file contains monthly surface CO₂ in parts per million (ppm) from January 1985 through December 2024 on a global 2° grid. These gridded values are observation-constrained model estimates; each grid cell is not an independent air sample.</p></div>
         </div>
       </details>
     </div>
@@ -145,10 +152,52 @@ const seasonalLatitudeData = await FileAttachment(
     </div>
   </div>
 </section>
+<section id="preprocessing">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-index">04 / Preprocessing</div>
+      <div><h2>Preparing comparable weekly maps.</h2><p class="section-intro">We align reported bird observations and environmental estimates on a shared weekly, global grid before building inputs for each question.</p></div>
+    </div>
+    <div class="purpose-grid">
+      <div class="section-index">Shared methods</div>
+      <div class="purpose-copy">
+        <p>We check eBird observation dates and coordinate bounds, audit duplicate identifiers, and count each valid observation record once, including <code>X</code> records. We group records into Monday–Sunday weeks and count them in global 2° latitude/longitude cells. Weeks with no reports are treated as missing reporting periods, not zero-count weeks.</p>
+        <p>ERA5 and JMA provide monthly maps. We align each environmental grid to the shared global 2° grid using area-weighted overlap. For each week, we combine the monthly maps it overlaps, weighting each map by the number of days in that week that fall within the month. ERA5 temperature is converted from kelvin to Celsius.</p>
+        <p>We use the ISO calendar to label weeks and years. Weeks run Monday through Sunday; week 1 contains the year’s first Thursday. Near New Year, the ISO year can differ from the calendar year.</p>
+        <p>The data range begins in 2000. We randomly assign 80% of eligible weeks to training and 20% to a final test set using seed 42. Scaling parameters are fitted using training data only. The final test set is held out from fitting and preprocessing-condition selection.</p>
+      </div>
+    </div>
+    <div class="preprocess-figures">
+      <figure class="viz preprocess-figure" aria-labelledby="preprocess-workflow-heading">
+        <div class="viz-label" id="preprocess-workflow-heading">Figure · From source records to weekly model inputs</div>
+        <div class="source-flow" aria-label="Three data sources and their weekly preparation steps">
+          <div class="flow-lane"><strong>eBird records</strong><span>Check dates, coordinates and duplicate IDs</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Count records by Monday–Sunday week and 2° cell</span></div>
+          <div class="flow-lane"><strong>JMA monthly CO₂</strong><span>Align to the global 2° grid by area overlap</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Weight monthly maps by days in each week</span></div>
+          <div class="flow-lane"><strong>ERA5 monthly temperature</strong><span>Convert K to °C and align by area overlap</span><span class="flow-arrow" aria-hidden="true">↓</span><span>Weight monthly maps by days in each week</span></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true">↓</div>
+        <div class="flow-stage"><strong>Match by week and grid cell</strong><span>Use previous-week bird counts with current-week environmental maps; the current-week bird map is the target.</span></div>
+        <div class="flow-connector" aria-hidden="true">↓</div>
+        <div class="flow-split"><div><strong>80% training weeks</strong><span>Fit CO₂, temperature and ISO-year scalers here.</span></div><div><strong>20% final test weeks</strong><span>Apply the training-fitted parameters; keep targets in raw counts.</span></div></div>
+        <div class="flow-stage flow-output"><strong>Question-specific model inputs</strong><span>Previous birds · selected environment · x/y grid position · target-week calendar</span></div>
+        <figcaption class="viz-caption">Eligible weeks start in 2000; assignment uses the same seeded random 80/20 split (seed 42). The diagram shows preparation order, not model performance.</figcaption>
+      </figure>
+      <figure class="viz preprocess-figure" aria-labelledby="preprocess-channels-heading">
+        <div class="viz-label" id="preprocess-channels-heading">Figure · Inputs across the three questions</div>
+        <div class="table-wrap preprocess-matrix-wrap"><table class="preprocess-matrix"><thead><tr><th scope="col">Question</th><th scope="col">c0 · Previous birds</th><th scope="col">c1 · CO₂</th><th scope="col">c2 · Temperature</th><th scope="col">c3/c4 · x, y</th><th scope="col">Calendar (separate)</th></tr></thead><tbody>
+          <tr><th scope="row">Q1 · CO₂</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill environment">Min–max</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+          <tr><th scope="row">Q2 · Temperature</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill environment">Standardized</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+          <tr><th scope="row">Q3 · Previous birds</th><td><span class="input-pill bird">Raw counts</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill unused">Zero</span></td><td><span class="input-pill position">Fixed −1 to 1</span></td><td><span class="input-pill calendar">On</span></td></tr>
+        </tbody></table></div>
+        <figcaption class="viz-caption">Each map has the same five-channel layout; unused environmental channels contain zeros. Calendar is a separate input: training-standardized ISO year plus fixed sine and cosine encodings of target ISO week. All questions predict the current-week bird-count map.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 <section id="model-structure">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">04 / Model structure</div>
+      <div class="section-index">05 / Model structure</div>
       <div><h2>From a route to a map of observations.</h2><p class="section-intro">Before choosing a network, we had to decide what “predicting migration” should mean when our source data consists of sightings rather than tracked journeys.</p></div>
     </div>
     <div class="purpose-grid">
@@ -170,7 +219,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="model-selection">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">05 / Model selection</div>
+      <div class="section-index">06 / Model selection</div>
       <div><h2>Choose a model that can read a map.</h2><p class="section-intro">Once the target was a heatmap, the next question was how to map a large set of spatial inputs to a large set of spatial outputs.</p></div>
     </div>
     <div class="purpose-grid">
@@ -189,25 +238,25 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="model-preparation">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">06 / Model preparation</div>
+      <div class="section-index">07 / Model preparation</div>
       <div><h2>Turn sightings into aligned examples.</h2><p class="section-intro">The preparation choices determine what one training example represents, how locations line up, and which historical records are eligible.</p></div>
     </div>
     <div class="planning-grid">
       <article class="plan-card"><span class="plan-kicker">1 · Time and target</span><h3>Pair this week with last week</h3><p>For the current multichannel models, eBird records are grouped into ISO weeks (Monday through Sunday) and mapped to cells. The previous week's bird map is an input; the current week's map is the target. Weekly aggregation preserves more timing detail and yields more examples than monthly aggregation, which led us to pick it over months as our training rows are already quite limited. Weeks without reports are kept as gaps rather than silently filled with zero maps; the preparation uses a continuous overlap and drops its first week to form lagged pairs.</p></article>
       <article class="plan-card"><span class="plan-kicker">2 · Spatial grids</span><h3>Dynamic cell bins</h3><p>It's important to use a dynamic number of bins as otherwise they can be stretched in unpredictable ways. Some of our models split based on convenient latitude and longitude boundaries, while others use population distributions to determine an appropriate cell size.</p></article>
-      <article class="plan-card"><span class="plan-kicker">3 · Inputs and coverage</span><h3>Maintaining data quality</h3><p>Q1 adds monthly JMA surface CO₂; Q2 adds monthly ERA5 2 m temperature, converted from Kelvin to Celsius. A weekly example receives the monthly environmental value for the month containing that ISO week's Thursday—the source remains monthly, not a measured weekly value. Environmental scaling is fitted on training weeks and cells only. eBird coverage and data quality vary over time, so the project has used 2000 as a cutoff so as to maintain data quality. Finally, a cell count represents observation records, not the number of individual birds.</p></article>
+      <article class="plan-card"><span class="plan-kicker">3 · Inputs and coverage</span><h3>Maintaining data quality</h3><p>Q1 adds monthly JMA surface CO₂; Q2 adds monthly ERA5 2 m temperature, converted from Kelvin to Celsius. For each weekly example, monthly environmental maps are day-weighted by the number of days each month overlaps the week; these are weekly aggregates of monthly estimates, not weekly observations. Environmental scaling is fitted on training weeks and cells only. eBird coverage and data quality vary over time, so the project has used 2000 as a cutoff so as to maintain data quality. Finally, a cell count represents observation records, not the number of individual birds.</p></article>
     </div>
   </div>
 </section>
 <section id="model-training">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">07 / Model training</div>
+      <div class="section-index">08 / Model training</div>
       <div><h2>Test whether the learned pattern travels forward.</h2><p class="section-intro">A model can appear successful if future information leaks into training, so the split and preprocessing are part of the model design—not afterthoughts.</p></div>
     </div>
     <div class="planning-grid">
       <article class="plan-card"><span class="plan-kicker">Implementation</span><h3>Learn a map-to-map relationship</h3><p>Keras builds and trains the dense and convolutional networks. In the weekly multichannel models, each example combines spatial inputs—including the previous bird heatmap and the selected environmental features—and predicts a 16,200-cell map of raw observation-record counts. The loss is mean squared error; MAE and RMSE provide interpretable cell-level summaries.</p></article>
-      <article class="plan-card"><span class="plan-kicker">Validation</span><h3>Choose settings before the final test</h3><p>The current Q1/Q2 models validate on expanding chronological folds: each fold trains on earlier weeks and validates on the next block. The final time block is reserved for testing. Scalers are fitted separately on each training fold, preventing validation and test values from influencing the fitted ranges. Older model families used different split strategies, so their scores should not be treated as directly comparable to the newer chronological evaluations.</p></article>
+      <article class="plan-card"><span class="plan-kicker">Validation</span><h3>Choose settings before the final test</h3><p>The revised Q1–Q3 preprocessing modules use seeded random 80/20 week splits on data from 2000 onward. Scalers are fitted on training weeks only. Earlier GPU preprocessing sweeps used full-history chronological splits; their selected recipes have not yet been re-evaluated on this revised protocol, so results from the different split designs are not directly comparable.</p></article>
       <article class="plan-card"><span class="plan-kicker">Interpretation</span><h3>Compare against persistence</h3><p>A simple benchmark predicts that this week's map will match the previous week's map. The neural network is useful only if it improves on that baseline under the same test conditions. Because the environmental inputs are monthly values assigned to their corresponding weeks, these runs are conditional predictions—not advance weather or climate forecasts—and predictive association alone does not show that CO₂ or temperature caused a change in bird movement.</p></article>
     </div>
   </div>
@@ -215,43 +264,61 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="questions">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">08 / Modeling</div>
+      <div class="section-index">09 / Modeling</div>
       <div><h2>Predictive questions.</h2></div>
     </div>
     <details class="question" name="question-explorer">
-      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 01</span><div><h3>Can we predict when a species will appear in a given region?</h3><p class="placeholder">[Replace with the final research question and explain its ecological or practical importance. State how it differs from the Project Execution Plan, if it changed.]</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
+      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 01</span><div><h3>Can CO₂ levels help predict where Sandhill Crane observations will be reported?</h3><p>We predict the weekly geographic distribution of reported eBird observation records for Sandhill Cranes using current-week CO₂, the previous week’s bird observations, and calendar inputs.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
       <div class="q-grid">
-        <div class="q-block"><h4>1 — Question</h4><p>We investigate whether historical observations and seasonal or environmental signals can predict the timing of a species' presence in a region. This could help characterize recurring migration windows. <span class="placeholder">[Add the final rationale and project-plan comparison.]</span></p></div>
-        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> <span class="placeholder">[Datasets and filtered population.]</span><br><strong>Target:</strong> <span class="placeholder">[Presence/absence, arrival date, or another explicit definition.]</span><br><strong>Features:</strong> <span class="placeholder">[Calendar, location, historical observations, environmental variables.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Simple seasonal or prevalence-based predictor.]</span><br><strong>Split:</strong> <span class="placeholder">[Random / time / place / source split and rationale.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Metrics and why they suit the target.]</span></p></div>
+        <div class="q-block"><h4>1 — Question</h4><p>Can current-week atmospheric CO₂ estimates, together with the previous week’s reported bird distribution and calendar information, help predict where Sandhill Crane observations will be reported? The model predicts reported records rather than the true number of birds or population abundance.</p></div>
+        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> Sandhill Crane records from eBird and monthly surface CO₂ estimates from JMA, represented as weekly maps on a shared global 2° grid.<br><strong>Target:</strong> Current-week eBird observation-record counts in each grid cell.<br><strong>Features:</strong> Previous-week eBird counts, current-week CO₂, fixed grid coordinates, and target-week calendar inputs.<br><strong>Selected preprocessing:</strong> <code>c0-raw__c1-minmax__calendar-on</code>. Bird counts remain raw. CO₂ is min–max scaled using training weeks only. Calendar inputs are ISO year standardized using training weeks, plus fixed sine and cosine encodings of ISO week.<br><strong>Split:</strong> Random 80/20 week split (seed 42), using weeks from 2000 onward.<br><strong>Selection note:</strong> This recipe ranked best in an earlier GPU study on the longer time range; it has not been re-evaluated with the revised 2000-onward random split.</p></div>
         <div class="q-block full"><h4>3 — Approaches tried</h4><p class="placeholder">[Describe every model, feature set, target definition, data subset, and alternate dataset tried. Include discarded approaches and why they were dropped.]</p>
           <div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Baseline</td><td class="placeholder">[Definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>Model A</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Model B</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div>
           <p class="small-note">Table 1. Comparison of all approaches on the same held-out test data. Replace metric labels and values with the actual evaluation results.</p>
         </div>
-        <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Document preprocessing, hyperparameter search, cross-validation, leakage prevention, class imbalance, missing values, software, and reproducibility details.]</p></div>
+        <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map without scaling, the current week’s JMA CO₂ map scaled to the training range, and calendar inputs for the target week. Figure 3 shows one illustrative input week and the training-distribution transformations; the figure describes preprocessing and does not report validation or test performance.</p>
+          <figure class="viz" style="margin:18px 0 0" aria-labelledby="q1-preprocessed-inputs-heading">
+            <div class="viz-label" id="q1-preprocessed-inputs-heading">Figure 3 · Q1 selected model inputs and preprocessing</div>
+            ${html`<img src="${q1PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week JMA CO₂ shown as global maps, with CO₂ before and after min-max scaling, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
+            <figcaption class="viz-caption">Maps show one illustrative target week from the post-2000 training set. Histograms summarize training weeks. The bird map remains in raw record counts; CO₂ min–max parameters and ISO-year standardization are fitted on training weeks only. Calendar sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
+          </figure>
+        </div>
         <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report performance and compare it directly with the baseline. Refer to every figure and table by number in the text.]</p><div class="viz" style="min-height:135px"><div class="viz-label">Figure 4 · Model performance</div><svg viewBox="0 0 500 90" role="img" aria-label="Placeholder model performance chart"><g fill="#dce6d9"><rect x="100" y="10" width="330" height="14" rx="2"/><rect x="100" y="39" width="330" height="14" rx="2"/><rect x="100" y="68" width="330" height="14" rx="2"/></g><g fill="#668269"><rect x="100" y="10" width="190" height="14" rx="2"/><rect x="100" y="39" width="250" height="14" rx="2"/><rect x="100" y="68" width="220" height="14" rx="2"/></g><g fill="#68766b" font-size="10"><text x="0" y="21">Baseline</text><text x="0" y="50">Model A</text><text x="0" y="79">Model B</text></g></svg><div class="viz-caption">Illustrative placeholder — insert the actual metric and chart.</div></div></div>
         <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain what the results do and do not establish; which assumptions are supported, contradicted, or untestable; what could make the results wrong; and what you would try next.]</p></div>
       </div>
     </details>
     <details class="question" name="question-explorer">
-      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 02</span><div><h3>Can environmental conditions help explain or predict migration patterns?</h3><p class="placeholder">[Replace this example with the team's second final predictive question, or duplicate this structure for additional questions.]</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
+      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 02</span><div><h3>Can current-week temperature help predict the geographic distribution of reported Sandhill Crane observations?</h3><p>We predict weekly eBird observation-record counts across the global grid using current-week ERA5 temperature, the previous week’s bird observations, and calendar inputs.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
       <div class="q-grid">
-        <div class="q-block"><h4>1 — Question</h4><p class="placeholder">[State the question, why it matters, and whether it changed since the Project Execution Plan.]</p></div>
-        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> <span class="placeholder">[Sources and subset.]</span><br><strong>Target:</strong> <span class="placeholder">[Target variable.]</span><br><strong>Features:</strong> <span class="placeholder">[Predictor variables.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Baseline.]</span><br><strong>Split:</strong> <span class="placeholder">[Split strategy and rationale.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Evaluation metrics and rationale.]</span></p></div>
+        <div class="q-block"><h4>1 — Question</h4><p>Can current-week 2 m air temperature estimates, together with the previous week’s reported bird distribution and calendar information, help predict where Sandhill Crane observations will be reported? The target is reported observation records, not total birds or population abundance.</p></div>
+        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> Sandhill Crane records from eBird and monthly ERA5 2 m air-temperature estimates, represented as weekly maps on a shared global 2° grid.<br><strong>Target:</strong> Current-week eBird observation-record counts in each grid cell.<br><strong>Features:</strong> Previous-week eBird counts, current-week ERA5 temperature, fixed grid coordinates, and target-week calendar inputs.<br><strong>Selected preprocessing:</strong> <code>c0-raw__c2-standard__calendar-on</code>. Bird counts remain raw. Temperature in °C is standardized using the training-week mean and population standard deviation. Calendar inputs are ISO year standardized using training weeks, plus fixed sine and cosine encodings of ISO week.<br><strong>Split:</strong> Random 80/20 week split (seed 42), using weeks from 2000 onward.<br><strong>Selection note:</strong> This recipe ranked best in an earlier GPU study; it has not been re-evaluated with the revised post-2000 random split.</p></div>
         <div class="q-block full"><h4>3 — Approaches tried</h4><p class="placeholder">[Document all model families, feature sets, target definitions, subsets, and alternate data sources, including approaches that were dropped.]</p><aside class="report-checklist"><strong>Candidate sources</strong><span>EPA AirData, Global Forest Watch, and PRISM climate data were considered for this question. Leave them here (or in the appendix) if they were not used; move each confirmed source to the Data section with complete provenance and preparation details.</span></aside><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Baseline</td><td class="placeholder">[Definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>Model A</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Model B</td><td class="placeholder">[Feature set]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 2. Comparison of approaches on the same held-out test data.</p></div>
-        <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Explain implementation details, hyperparameter search, leakage prevention, class imbalance, and missing-value handling.]</p></div>
+        <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map without scaling, the current week’s ERA5 temperature map in °C after training-fitted standardization, and calendar inputs for the target week. The figure shows one illustrative input week and the training-distribution transformations; it describes preprocessing and does not report validation or test performance.</p>
+          <figure class="viz" style="margin:18px 0 0" aria-labelledby="q2-preprocessed-inputs-heading">
+            <div class="viz-label" id="q2-preprocessed-inputs-heading">Q2 · Selected model inputs and preprocessing</div>
+            ${html`<img src="${q2PreprocessedInputs}" alt="Previous-week eBird observation counts and current-week ERA5 temperature shown as global maps, with temperature before and after standardization, training-distribution histograms, and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
+            <figcaption class="viz-caption">Maps show one illustrative target week from the post-2000 training set. Histograms summarize training weeks. The bird map remains in raw record counts; the temperature mean and standard deviation and ISO-year standardization are fitted on training weeks only. Calendar sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
+          </figure>
+        </div>
         <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Present the results, compare to baseline, and reference figures and tables by number.]</p><div class="viz"><div class="viz-label">Figure 5 · Results visualization</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder results plot"><path d="M35 8V95H485" fill="none" stroke="#aebcaf"/><path d="M35 78 C110 72 145 47 210 59 S320 29 375 38 S445 19 485 15" fill="none" stroke="#55775d" stroke-width="3"/><path d="M35 65 C110 65 145 63 210 62 S320 62 375 61 S445 61 485 60" fill="none" stroke="#a0ae9e" stroke-width="2" stroke-dasharray="5 5"/></svg><div class="viz-caption">Illustrative placeholder — replace with a measured result.</div></div></div>
         <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Interpret the findings, discuss assumptions and uncertainty, identify limitations, and describe the next experiment.]</p></div>
       </div>
     </details>
     <details class="question" name="question-explorer">
-      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 03</span><div><h3>Can the previous week’s geographic distribution predict the next week’s distribution?</h3><p>This question isolates temporal persistence, then tests whether adding contextual features improves on that signal.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
+      <summary class="question-summary"><div class="question-title"><span class="q-number">Q 03</span><div><h3>Can the previous week’s geographic distribution predict this week’s distribution?</h3><p>We predict weekly eBird observation-record counts across the global grid from the previous week’s bird observations and target-week calendar inputs.</p></div></div><span class="question-toggle" aria-hidden="true">⌄</span></summary>
       <div class="q-grid">
-        <div class="q-block"><h4>1 — Question</h4><p>For a fixed species and spatial grid, can last week’s observation distribution predict the latitude-longitude distribution recorded the following week? This establishes a time-based benchmark for the human- and environment-feature questions.</p><p class="placeholder">[Confirm the species, grid definition, and whether the target is counts, normalized density, or presence by cell.]</p></div>
-        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> eBird observations aggregated into consecutive weekly geographic grids.<br><strong>Target:</strong> <span class="placeholder">[Next week’s final grid representation.]</span><br><strong>Features:</strong> previous week’s grid; <span class="placeholder">[List any seasonal or contextual additions.]</span><br><strong>Baseline:</strong> <span class="placeholder">[Persistence or another simple predictor.]</span><br><strong>Split:</strong> <span class="placeholder">[Temporal holdout that prevents future information entering training.]</span><br><strong>Metrics:</strong> <span class="placeholder">[Cell-level error plus a distribution-similarity metric and why each fits.]</span></p></div>
-        <div class="q-block full"><h4>3 — Approaches tried</h4><p>Compare the planned K-nearest-neighbors baseline, a time-based neural-network approach if it runs end-to-end, and a version that adds human or environmental features. Include simpler alternatives if the grid representation or model family changes.</p><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Persistence baseline</td><td class="placeholder">[Copy / seasonal average definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>KNN</td><td class="placeholder">[Lagged grid, k, weighting]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Time-based model</td><td class="placeholder">[Architecture / features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Context-enhanced model</td><td class="placeholder">[Lagged grid + approved contextual features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 3. Evaluate every alternative on the same held-out weeks. Keep failed or discarded approaches visible with a brief reason.</p></div>
-        <div class="q-block"><h4>4 — Implementation</h4><p class="placeholder">[Document grid construction, normalization, handling of zero-heavy cells, lag creation, the exact temporal split, hyperparameter search, cross-validation within training only, and leakage checks. State software versions and a reproducible run order.]</p></div>
-        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report the final held-out performance beside the baseline and point out where prediction error is concentrated.]</p><div class="viz"><div class="viz-label">Figure 6 · Observed versus predicted distribution</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder for observed and predicted geographic distribution comparison"><g fill="#dce6d9"><rect x="18" y="20" width="190" height="76" rx="2"/><rect x="292" y="20" width="190" height="76" rx="2"/></g><g fill="#668269" opacity=".75"><circle cx="73" cy="63" r="20"/><circle cx="138" cy="48" r="12"/><circle cx="352" cy="61" r="18"/><circle cx="419" cy="51" r="13"/></g><g fill="#68766b" font-size="11"><text x="18" y="13">Observed holdout week</text><text x="292" y="13">Predicted holdout week</text><text x="219" y="62">vs.</text></g></svg><div class="viz-caption">Replace with same-scale maps or heatmaps; include a residual map if it makes error locations clearer.</div></div></div>
-        <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain whether persistence predicts the next week better than the chosen baseline. Discuss observation effort, grid resolution, sparse cells, unseen-year generalization, and why apparent similarity may not represent bird movement.]</p></div>
+        <div class="q-block"><h4>1 — Question</h4><p>For Sandhill Cranes on the global 2° grid, can the previous week’s reported observation distribution and calendar information predict the current week’s distribution? The target is reported observation-record counts, not total birds or population abundance.</p></div>
+        <div class="q-block"><h4>2 — Design</h4><p><strong>Data:</strong> Sandhill Crane eBird observation records aggregated into consecutive Monday–Sunday weekly maps.<br><strong>Target:</strong> Current-week eBird observation-record counts in each grid cell.<br><strong>Features:</strong> Previous-week eBird counts, fixed grid coordinates, and target-week calendar inputs. Q3 does not use CO₂ or temperature.<br><strong>Selected preprocessing:</strong> <code>c0-raw__calendar-on</code>. Bird counts remain raw. Calendar inputs are ISO year standardized using training weeks, plus fixed sine and cosine encodings of ISO week.<br><strong>Split:</strong> Random 80/20 week split (seed 42), using weeks from 2000 onward.<br><strong>Selection note:</strong> This recipe was selected in an earlier weekly GPU study; it has not been re-evaluated with the revised post-2000 random split.<br><strong>Metric:</strong> RMSE between predicted and observed weekly count maps, in reported records per cell; lower values indicate smaller errors.</p></div>
+        <div class="q-block full"><h4>3 — Approaches tried</h4><p>Compare the planned K-nearest-neighbors baseline, a time-based neural-network approach if it runs end-to-end, and a version that adds human or environmental features. Include simpler alternatives if the grid representation or model family changes.</p><div class="table-wrap"><table><thead><tr><th>Approach</th><th>Target / features</th><th>Test metric 1</th><th>Test metric 2</th><th>Decision</th></tr></thead><tbody><tr><td>Persistence baseline</td><td class="placeholder">[Copy / seasonal average definition]</td><td>—</td><td>—</td><td>Reference</td></tr><tr><td>KNN</td><td class="placeholder">[Lagged grid, k, weighting]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Time-based model</td><td class="placeholder">[Architecture / features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr><tr><td>Context-enhanced model</td><td class="placeholder">[Lagged grid + approved contextual features]</td><td>—</td><td>—</td><td class="placeholder">[Keep / drop]</td></tr></tbody></table></div><p class="small-note">Table 3. Evaluate every alternative on the same held-out months. Keep failed or discarded approaches visible with a brief reason.</p></div>
+        <div class="q-block"><h4>4 — Implementation</h4><p>The selected model receives the previous week’s bird-count map unchanged and the target week’s calendar inputs. No environmental maps are included. The figure compares an illustrative raw bird map with the identical map supplied to the model, alongside training-distribution summaries; it describes preprocessing and does not report validation or test performance.</p>
+          <figure class="viz" style="margin:18px 0 0" aria-labelledby="q3-preprocessed-inputs-heading">
+            <div class="viz-label" id="q3-preprocessed-inputs-heading">Q3 · Selected model inputs and preprocessing</div>
+            ${html`<img src="${q3PreprocessedInputs}" alt="Paired global maps show the previous-week raw eBird observations and the unchanged bird map passed to the model, with a raw-count training histogram and target-week calendar-input distributions." style="display:block;width:100%;height:auto">`}
+            <figcaption class="viz-caption">The paired maps show the same illustrative previous-week input from the post-2000 training set on a shared color scale. Histograms summarize training weeks. Bird inputs remain in raw reported-record counts; only ISO year is standardized using training weeks. Week sine and cosine values are fixed encodings. This is a preprocessing illustration, not an evaluation result.</figcaption>
+          </figure>
+        </div>
+        <div class="q-block"><h4>5 — Results</h4><p class="placeholder">[Report the final held-out performance beside the baseline and point out where prediction error is concentrated.]</p><div class="viz"><div class="viz-label">Figure 6 · Observed versus predicted distribution</div><svg viewBox="0 0 500 115" role="img" aria-label="Placeholder for observed and predicted geographic distribution comparison"><g fill="#dce6d9"><rect x="18" y="20" width="190" height="76" rx="2"/><rect x="292" y="20" width="190" height="76" rx="2"/></g><g fill="#668269" opacity=".75"><circle cx="73" cy="63" r="20"/><circle cx="138" cy="48" r="12"/><circle cx="352" cy="61" r="18"/><circle cx="419" cy="51" r="13"/></g><g fill="#68766b" font-size="11"><text x="18" y="13">Observed holdout month</text><text x="292" y="13">Predicted holdout month</text><text x="219" y="62">vs.</text></g></svg><div class="viz-caption">Replace with same-scale maps or heatmaps; include a residual map if it makes error locations clearer.</div></div></div>
+        <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[Explain whether persistence predicts the next month better than the chosen baseline. Discuss observation effort, grid resolution, sparse cells, unseen-year generalization, and why apparent similarity may not represent bird movement.]</p></div>
       </div>
     </details>
     <details class="question" name="question-explorer">
@@ -265,12 +332,20 @@ const seasonalLatitudeData = await FileAttachment(
         <div class="q-block full"><h4>6 — Interpretation and limitations</h4><p class="placeholder">[State what the evidence supports, contradicts, or cannot test. Name assumptions, plausible failure modes, and the next experiment the team would run.]</p></div>
       </div>
     </details>
+    <div class="purpose-grid" style="margin-top:30px">
+      <div class="section-index">Validation</div>
+      <div class="purpose-copy">
+        <h3 class="subhead">How we compare predictions</h3>
+        <p>Across the questions, root mean squared error (RMSE) compares each predicted weekly bird-observation heatmap with the observed target map in reported records per cell per week. Lower RMSE means predictions are closer on average; because errors are squared before averaging, larger misses contribute more. These targets represent reported observations, not estimated population abundance.</p>
+        <p>Earlier GPU preprocessing sweeps ranked recipes by pooled validation mean squared error (MSE). For the same pooled cell-level errors, RMSE is the square root of MSE and therefore preserves its ranking. Those sweeps used earlier full-history chronological splits. Their selected recipes are starting conditions for the revised post-2000 random-split studies, not evidence that they are still the best recipes under that split.</p>
+      </div>
+    </div>
   </div>
 </section>
 <section id="decisions">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">09 / Reflection</div>
+      <div class="section-index">10 / Reflection</div>
       <div><h2>Decisions and reflection.</h2><p class="section-intro">A transparent record of the choices that shaped the project, the alternatives considered, and what we would change with hindsight.</p></div>
     </div>
     <div class="table-wrap decision-table">
@@ -293,7 +368,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="discussion">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">10 / Conclusions</div>
+      <div class="section-index">11 / Conclusions</div>
       <div><h2>Discussion and conclusions.</h2><p class="section-intro">Bringing the individual predictive questions together into one account of what the project has taught us.</p></div>
     </div>
     <div class="conclusion-grid">
@@ -313,7 +388,7 @@ const seasonalLatitudeData = await FileAttachment(
 <section id="appendix">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-index">11 / Appendix</div>
+      <div class="section-index">12 / Appendix</div>
       <div><h2>OPTIONAL APPENDIX</h2><p class="section-intro">Keep supporting material accessible without interrupting the main report. The final reader should never need raw notebook output to understand the analysis.</p></div>
     </div>
     <div class="planning-grid">
